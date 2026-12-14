@@ -30,11 +30,11 @@
 
       <div class="content">
         <div class="left-column">
-          <div class="clock-section">
+          <v-card class="es-clock-card" variant="flat">
             <div id="current-time">{{ clockText }}</div>
-          </div>
+          </v-card>
 
-          <div class="info-section">
+          <v-card class="es-info-card mt-6" variant="flat">
             <div id="current-subject">{{ state.subject }}</div>
             <div id="exam-timing">{{ state.timing }}</div>
             <div
@@ -43,7 +43,7 @@
               :style="{ color: state.remainingColor, fontWeight: state.remainingBold ? 'bold' : 'normal' }"
             >{{ state.remaining }}</div>
             <div v-if="state.status" id="status" :style="{ color: state.statusColor }">{{ state.status }}</div>
-          </div>
+          </v-card>
         </div>
 
         <div class="right-column">
@@ -81,7 +81,7 @@
     </v-main>
 
     <!-- 试卷张数：沿用原来的右下角浮动面板 -->
-    <div v-if="state.showPaper" class="paper-count-container">
+    <v-card v-if="state.showPaper" class="paper-count-container" variant="flat">
       <div class="paper-input-group">
         <label>试卷:</label>
         <div class="count-control">
@@ -112,7 +112,7 @@
         </div>
         <span>张</span>
       </div>
-    </div>
+    </v-card>
 
     <!-- 显示设置 -->
     <v-dialog v-model="settingsOpen" max-width="440">
@@ -468,6 +468,39 @@ html, body { margin: 0; padding: 0; }
   background: #121212 !important;
 }
 
+/* 左列两张卡：底色与圆角沿用原来 .clock-section / .info-section 的观感 */
+.es-clock-card,
+.es-info-card {
+  background: #212121 !important;
+  border-radius: 20px !important;
+  padding: 24px;
+}
+.es-clock-card :deep(.v-card-text),
+.es-info-card :deep(.v-card-text) {
+  padding: 0;
+}
+.es-clock-card #current-time {
+  margin: 0;
+}
+.es-info-card #current-subject,
+.es-info-card #exam-timing,
+.es-info-card #remaining-time,
+.es-info-card #status {
+  margin: 8px 0;
+}
+.es-info-card #current-subject:first-child {
+  margin-top: 0;
+}
+
+/* 试卷面板仍是右下浮动，换成卡片后补齐外形 */
+.paper-count-container {
+  background: #404040 !important;
+  border-radius: 20px !important;
+  border: 2px solid #555555;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  padding: 20px 24px !important;
+}
+
 /* ——— 让 Vuetify 组件沿用原来那套配色 ——— */
 
 /* 顶栏：底色与页面一致，图标按钮用原按钮组的深灰 */
@@ -563,15 +596,25 @@ html, body { margin: 0; padding: 0; }
   font-weight: 400;
   color: #E6E1E5;
   text-align: center;
-  padding: 10px 6px;
+  height: 40px !important;
+  padding: 0 6px !important;
   border-bottom: 1px solid #555555;
 }
 .es-table :deep(td) {
   font-size: 1.8rem;
   text-align: center;
-  padding: 3px;
+  height: 34px !important;
+  padding: 0 6px !important;
   border-bottom: 1px solid #555555;
   color: #E6E1E5;
+}
+/* v-table 自身给单元格写死了高度，这里一并覆盖 */
+.es-table :deep(.v-table__wrapper > table > tbody > tr > td) {
+  height: 34px !important;
+  padding: 0 6px !important;
+}
+.es-table :deep(.v-table__wrapper > table > thead > tr > th) {
+  height: 40px !important;
 }
 .es-table :deep(tbody tr:hover) {
   background: rgba(255, 255, 255, 0.04);
