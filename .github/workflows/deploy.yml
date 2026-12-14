@@ -36,8 +36,6 @@ jobs:
 
   deploy:
     needs: build
-    # github-pages 环境保护规则只放行 main，其他分支构建完就停，不触发部署报错
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
