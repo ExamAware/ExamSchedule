@@ -54,19 +54,17 @@ export async function loadConfig(search, baseUrl) {
   return { data: await res.json(), source: 'file' }
 }
 
+/* 试卷张数按场次分开存：{ "科目|开始时间": { paperCount, sheetCount } } */
 export function loadPaperInfo() {
   try {
     const raw = localStorage.getItem(LS_PAPER)
-    if (!raw) return { paperCount: 0, paperPages: 0, sheetCount: 0, sheetPages: 0 }
+    if (!raw) return {}
     const v = JSON.parse(raw)
-    return {
-      paperCount: Number(v.paperCount) || 0,
-      paperPages: Number(v.paperPages) || 0,
-      sheetCount: Number(v.sheetCount) || 0,
-      sheetPages: Number(v.sheetPages) || 0
-    }
+    // 兼容旧版扁平结构
+    if (v && typeof v.paperCount === 'number') return { __default__: v }
+    return v && typeof v === 'object' ? v : {}
   } catch (e) {
-    return { paperCount: 0, paperPages: 0, sheetCount: 0, sheetPages: 0 }
+    return {}
   }
 }
 

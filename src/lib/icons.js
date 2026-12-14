@@ -25,7 +25,8 @@ import {
   mdiFullscreen,
   mdiTuneVariant,
   mdiPlus,
-  mdiMinus
+  mdiMinus,
+  mdiBellOutline
 } from '@mdi/js'
 
 export {
@@ -54,5 +55,6 @@ export {
   mdiFullscreen,
   mdiTuneVariant,
   mdiPlus,
-  mdiMinus
+  mdiMinus,
+  mdiBellOutline
 }
