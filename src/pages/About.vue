@@ -15,8 +15,7 @@
           <h1 class="hero-title">ExamSchedule</h1>
           <p class="hero-subtitle">不只是考试看板。</p>
           <p class="hero-desc">
-            面向教室大屏的考试信息展示工具。部署到任意静态托管就能用，
-            不需要数据库，也不需要服务器端程序。
+            面向教室大屏的考试信息展示工具。
           </p>
           <div class="hero-actions">
             <v-btn
@@ -62,21 +61,14 @@
         </v-row>
 
         <!-- 使用 -->
-        <h2 class="group-title">使用</h2>
+        <h2 class="group-title">使用提示</h2>
         <v-card variant="flat" class="info-card">
           <v-card-text>
-            <p class="mb-3">
-              把整个目录放到任意静态托管（GitHub Pages、Nginx、校园内网都行），
-              打开首页即可进入考试看板或配置编辑器。
-            </p>
             <p class="mb-3">
               看板读取配置的优先级：
               <code>?config=</code> 分享链接 →
               <code>localStorage</code> 本机保存 →
               <code>exam_config.json</code> 默认文件。
-            </p>
-            <p class="mb-0">
-              时间广播和看板的配置文件分开存放，分别在 <code>time/</code> 与 <code>exam/</code> 目录下。
             </p>
           </v-card-text>
         </v-card>
@@ -97,8 +89,7 @@
           </v-col>
         </v-row>
         <p class="hint">
-          Issue 和 Pull Request 都欢迎。改动编辑器前先跑一次
-          <code>npm install</code> 和 <code>npm run build</code>，产物也要一起提交。
+          欢迎 Issue 和 Pull Request。
         </p>
 
         <!-- 许可证 -->
@@ -135,26 +126,26 @@ const features = [
   {
     icon: mdiViewDashboardOutline,
     title: '考试看板',
-    desc: '大屏上实时显示当前科目、起止时间、剩余时间和考试状态。',
-    points: ['全屏显示', '时间偏移与考场号', '临时编辑提示语', '四套主题，含 Material You 取色']
+    desc: '主要的功能',
+    points: ['科目信息展示', '时间偏移与考场号', '倒计时与提醒']
   },
   {
     icon: mdiBullhornOutline,
     title: '时间广播',
-    desc: '按考试进程播放预置音频，开考前、结束前都可以设提醒。',
-    points: ['自定义提醒队列', '本地音频文件', '可导入导出配置']
+    desc: '按考试进程播放预置音频',
+    points: ['自定义提醒队列', '预置音频文件', '可导入导出配置']
   },
   {
     icon: mdiPencilOutline,
     title: '配置编辑器',
-    desc: '不用手写 JSON，用表单录排考信息。',
-    points: ['批量粘贴 Excel 内容', '宽松时间解析', '保存到本机 / 导出 / 分享链接']
+    desc: '不用再手写 JSON 然后去上传',
+    points: ['宽松时间解析', '保存到本机 / 导出 / 分享链接']
   },
   {
     icon: mdiCellphoneLink,
-    title: '触屏与手机',
-    desc: '按教室一体机和手机的尺寸做交互。',
-    points: ['48px 触控目标', '窄屏单列卡片', '底部固定操作条', '日期时间选择器']
+    title: '触屏优化和手机体验',
+    desc: '针对触控设备有所优化',
+    points: ['窄屏单列卡片', '更好的日期时间选择']
   }
 ]
 

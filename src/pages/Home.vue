@@ -7,7 +7,7 @@
         rounded="pill"
         href="./settings/"
         :icon="smAndDown"
-        aria-label="外观设置"
+        aria-label="外观"
       >
         <v-icon :icon="mdiPaletteOutline" start />
         <template v-if="!smAndDown">外观</template>
@@ -56,7 +56,7 @@
 
 
 
-    <div class="copyright">&copy; 2024-2025 ExamAware开发团队 版权所有</div>
+    <div class="copyright">&copy; 2024-2026 ExamAware开发团队 版权所有</div>
 
     <v-dialog v-model="announceOpen" max-width="560" scrollable>
       <v-card>
@@ -90,7 +90,7 @@ const navItems = [
   {
     to: './time/',
     title: '电子钟表',
-    sub: '大字时钟 · 字号可调',
+    sub: '数字时钟信息',
     icon: 'clock'
   },
   {
@@ -102,7 +102,7 @@ const navItems = [
   {
     to: './edit/',
     title: '配置编辑器',
-    sub: '表单 / 导入 / 分享链接',
+    sub: '导入导出 & 分享链接',
     icon: 'pencil'
   }
 ]
