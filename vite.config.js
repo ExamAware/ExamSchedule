@@ -22,7 +22,8 @@ export default defineConfig({
         about: resolve(__dirname, 'editor/about.html'),
         time: resolve(__dirname, 'editor/time.html'),
         edit: resolve(__dirname, 'editor/edit.html'),
-        settings: resolve(__dirname, 'editor/settings.html')
+        settings: resolve(__dirname, 'editor/settings.html'),
+        exam: resolve(__dirname, 'editor/exam.html')
       }
     }
   }

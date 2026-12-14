@@ -23,7 +23,9 @@ import {
   mdiScaleBalance,
   mdiSourceBranch,
   mdiFullscreen,
-  mdiTuneVariant
+  mdiTuneVariant,
+  mdiPlus,
+  mdiMinus
 } from '@mdi/js'
 
 export {
@@ -50,5 +52,7 @@ export {
   mdiScaleBalance,
   mdiSourceBranch,
   mdiFullscreen,
-  mdiTuneVariant
+  mdiTuneVariant,
+  mdiPlus,
+  mdiMinus
 }
