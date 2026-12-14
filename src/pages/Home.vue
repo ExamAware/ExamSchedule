@@ -118,16 +118,47 @@ function checkAprilFools() {
   }
 }
 
+const SEEN_KEY = 'announcementSeen'
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+// 公告内容是 HTML，取个短 hash 作为标识：内容一改就当新公告
+function hashText(str) {
+  let h = 0
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0
+  return String(h)
+}
+
+function shouldShow(content) {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY)
+    if (!raw) return true
+    const seen = JSON.parse(raw)
+    if (!seen || typeof seen.t !== 'number') return true
+    if (seen.h !== hashText(content)) return true
+    return Date.now() - seen.t >= WEEK_MS
+  } catch (e) {
+    return true
+  }
+}
+
+function markSeen(content) {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ h: hashText(content), t: Date.now() }))
+  } catch (e) { /* 无痕模式下写不进去 */ }
+}
+
 onMounted(async () => {
   checkAprilFools()
   try {
     const res = await fetch('./announcement.json')
     if (!res.ok) return
     const data = await res.json()
-    if (data && data.show && data.content) {
-      announceHtml.value = data.content
-      announceOpen.value = true
-    }
+    if (!data || !data.show || !data.content) return
+    if (!shouldShow(data.content)) return
+
+    announceHtml.value = data.content
+    announceOpen.value = true
+    markSeen(data.content)
   } catch (e) { /* 没有公告就安静跳过 */ }
 })
 </script>

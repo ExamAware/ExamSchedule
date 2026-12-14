@@ -31,7 +31,7 @@
         <div v-else ref="timeEl" class="stage-time" :style="timeStyle">{{ timeText }}</div>
 
         <div class="stage-hint" :class="{ 'hint-hidden': immersive }">
-          点一下隐藏顶栏，方便投屏
+          点击隐藏顶栏
         </div>
       </div>
     </v-main>
