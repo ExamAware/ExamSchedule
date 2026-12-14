@@ -4,7 +4,7 @@
       <v-btn icon variant="text" aria-label="返回首页" href="../">
         <v-icon :icon="mdiArrowLeft" />
       </v-btn>
-      <v-toolbar-title class="text-title-large">外观设置</v-toolbar-title>
+      <v-toolbar-title class="text-title-large">设置</v-toolbar-title>
     </v-app-bar>
 
     <v-main>
@@ -13,7 +13,7 @@
           <v-card-item>
             <v-card-title class="text-title-medium">亮暗模式</v-card-title>
             <v-card-subtitle class="text-body-medium pt-1">
-              影响首页、关于、时钟和配置编辑器。考试看板有自己的主题，不跟这里走。
+              影响全站页面，包括考试看板。
             </v-card-subtitle>
           </v-card-item>
           <v-card-text>
@@ -71,6 +71,40 @@
           </v-card-text>
         </v-card>
 
+        <v-card class="mb-4">
+          <v-card-item>
+            <v-card-title class="text-title-medium">考试看板</v-card-title>
+            <v-card-subtitle class="text-body-medium pt-1">
+              这些值按浏览器保存，只影响本机看板。
+            </v-card-subtitle>
+          </v-card-item>
+          <v-card-text>
+            <v-text-field
+              v-model.number="board.offset"
+              type="number"
+              label="时间偏移（秒）"
+              hint="屏幕时间与标准时间不一致时用来校正"
+              persistent-hint
+              class="mb-4"
+            />
+            <v-text-field v-model="board.room" label="考场号" class="mb-2" />
+
+            <div class="slider-row">
+              <span>页面缩放</span>
+              <span>{{ Math.round(board.zoom * 100) }}%</span>
+            </div>
+            <v-slider
+              v-model="board.zoom"
+              :min="0.6"
+              :max="1.6"
+              :step="0.05"
+              color="primary"
+              hide-details
+              @end="saveBoard"
+            />
+          </v-card-text>
+        </v-card>
+
         <v-card>
           <v-card-item>
             <v-card-title class="text-title-medium">预览</v-card-title>
@@ -112,7 +146,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useTheme } from 'vuetify'
 import { PRESET_COLORS, loadTheme, saveTheme, clearTheme, systemPrefersDark, lighten } from '../lib/siteTheme.js'
 import { mdiArrowLeft } from '../lib/icons.js'
@@ -135,6 +169,9 @@ const modes = [
 ]
 const mode = ref(saved.mode || 'system')
 const primary = ref(saved.primary || '#1976D2')
+const BOARD_KEY = 'examBoardSettings'
+const board = reactive({ offset: 0, room: '', zoom: 1 })
+
 const alertShow = ref(false)
 const alertText = ref('')
 
@@ -156,6 +193,32 @@ function apply() {
   darkTheme.colors['primary-darken-1'] = p
   theme.global.name.value = dark ? 'esDark' : 'esLight'
 }
+
+function loadBoard() {
+  try {
+    const raw = localStorage.getItem(BOARD_KEY)
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    if (typeof saved.offset === 'number') board.offset = saved.offset
+    if (typeof saved.room === 'string') board.room = saved.room
+    if (typeof saved.zoom === 'number') board.zoom = saved.zoom
+  } catch (e) { /* 忽略 */ }
+}
+
+function saveBoard() {
+  try {
+    const raw = localStorage.getItem(BOARD_KEY)
+    const saved = raw ? JSON.parse(raw) : {}
+    localStorage.setItem(BOARD_KEY, JSON.stringify({ ...saved, ...board }))
+  } catch (e) { /* 忽略 */ }
+  notify('看板设置已保存')
+}
+
+function applyBoard() {
+  loadBoard()
+}
+
+watch(() => [board.offset, board.room], saveBoard)
 
 function notify(text) {
   alertText.value = text
@@ -187,6 +250,8 @@ watch(mode, (v) => {
   saveTheme({ mode: v })
   apply()
 })
+
+applyBoard()
 
 apply()
 
@@ -224,6 +289,12 @@ setTimeout(() => {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .preview-field {
   width: 220px;

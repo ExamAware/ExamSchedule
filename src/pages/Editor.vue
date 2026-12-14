@@ -94,6 +94,17 @@
             </p>
           </v-card-text>
         </v-card>
+        <v-card class="mt-4">
+          <v-card-item>
+            <v-card-title class="text-title-medium">提醒铃声</v-card-title>
+            <v-card-subtitle class="text-body-medium pt-1">
+              按考试时间自动播放，大屏看板打开时生效。
+            </v-card-subtitle>
+          </v-card-item>
+          <v-card-text>
+            <ReminderEditor v-model="reminderConfig" />
+          </v-card-text>
+        </v-card>
       </v-container>
     </v-main>
 
@@ -169,10 +180,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import ExamItem from '../components/ExamItem.vue'
 import PasteDialog from '../components/PasteDialog.vue'
+import ReminderEditor from '../components/ReminderEditor.vue'
 import {
   LS_KEY, fromConfig, buildConfig, validateExams, loadLocal, saveLocal, clearLocal,
   configFromQuery, shareLink, parseDateTime, isoToDateParts
@@ -183,6 +195,34 @@ const { smAndDown } = useDisplay()
 
 const state = reactive({ examName: '', message: '', room: '', exams: [], extra: {} })
 const pasteOpen = ref(false)
+
+const REMINDER_KEY = 'examBoardReminders'
+const reminderConfig = ref({ enabled: true, list: [] })
+
+function loadReminders() {
+  try {
+    const raw = localStorage.getItem(REMINDER_KEY)
+    if (raw) {
+      const saved = JSON.parse(raw)
+      reminderConfig.value = {
+        enabled: saved.enabled !== false,
+        list: Array.isArray(saved.list) ? saved.list : []
+      }
+      return
+    }
+  } catch (e) { /* 忽略 */ }
+  reminderConfig.value = {
+    enabled: true,
+    list: [
+      { condition: 'beforeEnd', time: '15', audio: '距离结束还有15分钟' },
+      { condition: 'end', time: '', audio: '考试结束' }
+    ]
+  }
+}
+
+watch(reminderConfig, (v) => {
+  try { localStorage.setItem(REMINDER_KEY, JSON.stringify(v)) } catch (e) { /* 忽略 */ }
+}, { deep: true })
 const linkOpen = ref(false)
 const link = ref('')
 const fileInput = ref(null)
@@ -384,6 +424,7 @@ function importFile(event) {
 
 
 onMounted(async () => {
+  loadReminders()
   const fromUrl = configFromQuery(window.location.search)
   if (fromUrl) {
     applyState(fromConfig(fromUrl))

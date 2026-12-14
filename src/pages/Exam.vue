@@ -9,12 +9,6 @@
       <v-btn icon variant="text" aria-label="全屏" @click="toggleFullscreen">
         <v-icon :icon="mdiFullscreen" />
       </v-btn>
-      <v-btn icon variant="text" aria-label="提醒设置" @click="reminderOpen = true">
-        <v-icon :icon="mdiBellOutline" />
-      </v-btn>
-      <v-btn icon variant="text" aria-label="显示设置" @click="settingsOpen = true">
-        <v-icon :icon="mdiTuneVariant" />
-      </v-btn>
     </v-app-bar>
 
     <v-main class="es-main">
@@ -77,149 +71,6 @@
     </div>
     </v-main>
 
-    <!-- 试卷张数：沿用原来的右下角浮动面板 -->
-    <v-card v-if="state.showPaper" class="paper-count-container" variant="flat">
-      <div class="paper-input-group">
-        <label>试卷:</label>
-        <div class="count-control">
-          <div class="count-btn-group">
-            <button class="count-btn" aria-label="减少" @click="bumpPaper('paperCount', -1)">
-              <v-icon :icon="mdiMinus" size="20" />
-            </button>
-            <button class="count-btn" aria-label="增加" @click="bumpPaper('paperCount', 1)">
-              <v-icon :icon="mdiPlus" size="20" />
-            </button>
-          </div>
-          <input type="number" min="0" :value="paper.paperCount" @change="onPaperInput('paperCount', $event)" />
-        </div>
-        <span>张</span>
-      </div>
-      <div class="paper-input-group">
-        <label>答题卡:</label>
-        <div class="count-control">
-          <div class="count-btn-group">
-            <button class="count-btn" aria-label="减少" @click="bumpPaper('sheetCount', -1)">
-              <v-icon :icon="mdiMinus" size="20" />
-            </button>
-            <button class="count-btn" aria-label="增加" @click="bumpPaper('sheetCount', 1)">
-              <v-icon :icon="mdiPlus" size="20" />
-            </button>
-          </div>
-          <input type="number" min="0" :value="paper.sheetCount" @change="onPaperInput('sheetCount', $event)" />
-        </div>
-        <span>张</span>
-      </div>
-    </v-card>
-
-    <!-- 显示设置 -->
-    <v-dialog v-model="settingsOpen" max-width="440">
-      <v-card class="es-dialog">
-        <v-card-item>
-          <v-card-title class="text-title-large">显示设置</v-card-title>
-        </v-card-item>
-        <v-card-text>
-          <v-text-field
-            v-model.number="settings.offset"
-            type="number"
-            label="时间偏移（秒）"
-            hint="屏幕时间与标准时间不一致时用来校正"
-            persistent-hint
-            class="mb-4"
-          />
-          <v-text-field v-model="settings.room" label="考场号" class="mb-2" />
-
-          <div class="es-slider-row">
-            <span class="es-slider-label">页面缩放</span>
-            <span class="es-slider-value">{{ Math.round(settings.zoom * 100) }}%</span>
-          </div>
-          <v-slider v-model="settings.zoom" :min="0.6" :max="1.6" :step="0.05" color="primary" hide-details class="mb-4" />
-
-          <v-switch v-model="settings.autoToggle" label="考试期间自动显示试卷信息" color="primary" hide-details />
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer />
-          <v-btn variant="text" @click="settingsOpen = false">取消</v-btn>
-          <v-btn variant="flat" color="primary" @click="saveSettings">保存</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- 提醒 -->
-    <v-dialog v-model="reminderOpen" max-width="720" scrollable>
-      <v-card class="es-dialog">
-        <v-card-item>
-          <v-card-title class="text-title-large">提醒</v-card-title>
-          <v-card-subtitle class="pt-1">
-            按考试时间自动播放指定音频。改动后需要保存才会生效。
-          </v-card-subtitle>
-        </v-card-item>
-        <v-card-text>
-          <v-switch v-model="reminderEnabled" label="启用提醒" color="primary" hide-details class="mb-4" />
-
-          <div v-if="reminderEnabled">
-            <div v-for="(r, i) in reminders" :key="i" class="es-reminder-row">
-              <v-select
-                v-model="r.condition"
-                :items="conditionOptions"
-                item-title="title"
-                item-value="value"
-                density="compact"
-                variant="outlined"
-                hide-details
-                class="es-reminder-cond"
-              />
-              <v-text-field
-                v-if="needsTime(r.condition)"
-                v-model="r.time"
-                type="number"
-                suffix="分钟"
-                density="compact"
-                variant="outlined"
-                hide-details
-                hide-spin-buttons
-                class="es-reminder-time"
-              />
-              <v-text-field
-                v-else-if="r.condition === 'atTime'"
-                v-model="r.time"
-                type="datetime-local"
-                density="compact"
-                variant="outlined"
-                hide-details
-                class="es-reminder-time-wide"
-              />
-              <v-select
-                v-model="r.audio"
-                :items="audioList"
-                density="compact"
-                variant="outlined"
-                hide-details
-                class="es-reminder-audio"
-                placeholder="选择音频"
-              />
-              <v-btn icon variant="text" size="small" aria-label="移除" @click="reminders.splice(i, 1)">
-                <v-icon :icon="mdiClose" size="18" />
-              </v-btn>
-            </div>
-
-            <div class="d-flex flex-wrap ga-2 mt-3">
-              <v-btn variant="tonal" @click="addReminder">
-                <v-icon :icon="mdiPlus" start />
-                添加提醒
-              </v-btn>
-              <v-btn variant="text" @click="testAudio">试听</v-btn>
-              <v-btn variant="text" @click="stopAudio">停止播放</v-btn>
-            </div>
-          </div>
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer />
-          <v-btn variant="text" @click="reminderOpen = false">取消</v-btn>
-          <v-btn variant="flat" color="primary" @click="saveReminders">保存</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
     <div class="es-alert-host">
       <v-alert
         v-model="alert.show"
@@ -237,50 +88,41 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { loadConfig, computeState, groupByDate, loadPaperInfo, savePaperInfo } from '../lib/examData.js'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { loadConfig, computeState, groupByDate } from '../lib/examData.js'
+import { buildTriggers, dueTriggers, normalizeReminders } from '../lib/reminders.js'
+import { loadManifest, preload, playAudio, stopAudio as stopAudioPlay } from '../lib/audio.js'
 import { resolveThemeOptions } from '../lib/siteTheme.js'
-import { buildTriggers, dueTriggers, normalizeReminders, CONDITIONS } from '../lib/reminders.js'
-import { loadManifest, audioNames, preload, playAudio, stopAudio as stopAudioPlay } from '../lib/audio.js'
-import {
-  mdiArrowLeft, mdiFullscreen, mdiBellOutline, mdiTuneVariant,
-  mdiPlus, mdiMinus, mdiClose
-} from '../lib/icons.js'
+import { mdiArrowLeft, mdiFullscreen } from '../lib/icons.js'
 
 const SETTINGS_KEY = 'examBoardSettings'
 const REMINDER_KEY = 'examBoardReminders'
 
-const conditionOptions = CONDITIONS
-
 const config = reactive({ examName: '', message: '', examInfos: [], examReminders: [] })
-const settings = reactive({ offset: 0, room: '', zoom: 1, autoToggle: false })
-const paper = reactive({ paperCount: 0, sheetCount: 0 })
+// 只读：这些值统一在「设置」页里改
+const settings = reactive({ offset: 0, room: '', zoom: 1 })
 
 const now = ref(new Date())
-const settingsOpen = ref(false)
-const reminderOpen = ref(false)
-const reminderEnabled = ref(true)
-const reminders = ref([])
-const audioList = ref([])
 const alert = reactive({ show: false, type: 'info', title: '提示', text: '' })
 
 let timer = null
 let fired = new Set()
 let triggers = []
+let reminderEnabled = true
+let reminders = []
 
 const clock = computed(() => new Date(now.value.getTime() + Number(settings.offset || 0) * 1000))
 const clockText = computed(() => clock.value.toLocaleTimeString('zh-CN', { hour12: false }))
 const state = computed(() => computeState(config.examInfos, clock.value))
 const groups = computed(() => groupByDate(config.examInfos, clock.value))
 const roomText = computed(() => settings.room || '')
-// 亮暗完全由站点外观设置决定
 const isDark = computed(() => resolveThemeOptions(window.location.search).dark)
+
+const ALERT_TITLE = { info: '提示', success: '已完成', warning: '注意', error: '出错了' }
 
 function hhmm(d) {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 }
-
-const ALERT_TITLE = { info: '提示', success: '已完成', warning: '注意', error: '出错了' }
 
 function toast(text, kind = 'info') {
   const type = ['info', 'success', 'warning', 'error'].includes(kind) ? kind : 'info'
@@ -300,42 +142,9 @@ function toggleFullscreen() {
   }
 }
 
-/* 试卷张数按场次分开存 */
-function paperKey() {
-  const c = state.value.current || state.value.next
-  return c ? `${c.name}|${c.start}` : '__default__'
-}
-
-function loadPaper() {
-  const all = loadPaperInfo()
-  const hit = all[paperKey()] || {}
-  paper.paperCount = Number(hit.paperCount) || 0
-  paper.sheetCount = Number(hit.sheetCount) || 0
-}
-
-function bumpPaper(key, delta) {
-  paper[key] = Math.max(0, (Number(paper[key]) || 0) + delta)
-  persistPaper()
-}
-
-function onPaperInput(key, e) {
-  paper[key] = Math.max(0, Number(e.target.value) || 0)
-  persistPaper()
-}
-
-function persistPaper() {
-  const all = loadPaperInfo()
-  all[paperKey()] = { paperCount: paper.paperCount, sheetCount: paper.sheetCount }
-  savePaperInfo(all)
-}
-
-/* 主题：沿用 ealg 这套 MD3 样式表，亮暗跟随站点外观设置 */
-function siteIsDark() {
-  return resolveThemeOptions(window.location.search).dark
-}
-
+/* 主题与缩放沿用设置页里保存的值 */
 function applyTheme() {
-  const dark = siteIsDark()
+  const dark = isDark.value
   document.documentElement.classList.toggle('theme-dark', dark)
   document.documentElement.classList.toggle('theme-light', !dark)
 
@@ -350,9 +159,9 @@ function applyTheme() {
   const prefix = window.location.pathname.includes('/exam-next') ? '../exam/' : './'
   const url = `${prefix}Styles/ealg/${dark ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
+  applyZoom()
 }
 
-/* 只缩放看板内容；缩放到 html 上会把 teleport 出去的弹窗一起拉变形 */
 function applyZoom() {
   const el = document.querySelector('.container')
   if (el) el.style.zoom = settings.zoom
@@ -361,61 +170,13 @@ function applyZoom() {
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY)
-    if (raw) Object.assign(settings, JSON.parse(raw))
+    if (raw) {
+      const saved = JSON.parse(raw)
+      if (typeof saved.offset === 'number') settings.offset = saved.offset
+      if (typeof saved.room === 'string') settings.room = saved.room
+      if (typeof saved.zoom === 'number') settings.zoom = saved.zoom
+    }
   } catch (e) { /* 忽略 */ }
-}
-
-function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings })) } catch (e) { /* 忽略 */ }
-  settingsOpen.value = false
-  applyTheme()
-  toast('设置已保存', 'success')
-}
-
-function needsTime(condition) {
-  return condition === 'beforeStart' || condition === 'beforeEnd' || condition === 'afterEnd'
-}
-
-function addReminder() {
-  reminders.value.push({ condition: 'beforeEnd', time: '15', audio: audioList.value[0] || '' })
-}
-
-function testAudio() {
-  const first = reminders.value.find((r) => r.audio)
-  if (!first) {
-    toast('先选一条带音频的提醒', 'warning')
-    return
-  }
-  if (!playAudio(first.audio)) toast('音频文件不可用', 'error')
-}
-
-function stopAudio() { stopAudioPlay() }
-
-function saveReminders() {
-  try {
-    localStorage.setItem(REMINDER_KEY, JSON.stringify({
-      enabled: reminderEnabled.value,
-      list: reminders.value
-    }))
-  } catch (e) { /* 忽略 */ }
-  rebuildTriggers()
-  reminderOpen.value = false
-  toast(reminderEnabled.value ? '提醒已保存' : '提醒已关闭', 'success')
-}
-
-function rebuildTriggers() {
-  fired = new Set()
-  triggers = reminderEnabled.value ? buildTriggers(reminders.value, config.examInfos) : []
-  preload(reminders.value)
-}
-
-function checkReminders(t) {
-  if (!reminderEnabled.value || !triggers.length) return
-  const due = dueTriggers(triggers, fired, t.getTime())
-  for (const d of due) {
-    fired.add(d.key)
-    playAudio(d.audio)
-  }
 }
 
 function loadReminders() {
@@ -423,19 +184,27 @@ function loadReminders() {
     const raw = localStorage.getItem(REMINDER_KEY)
     if (raw) {
       const saved = JSON.parse(raw)
-      reminderEnabled.value = saved.enabled !== false
-      reminders.value = normalizeReminders(saved.list)
+      reminderEnabled = saved.enabled !== false
+      reminders = normalizeReminders(saved.list)
       return
     }
   } catch (e) { /* 忽略 */ }
+  reminders = normalizeReminders(config.examReminders)
+}
 
-  const legacy = normalizeReminders(config.examReminders)
-  reminders.value = legacy.length
-    ? legacy
-    : [
-        { condition: 'beforeEnd', time: '15', audio: '距离结束还有15分钟' },
-        { condition: 'end', time: '', audio: '考试结束' }
-      ]
+function rebuildTriggers() {
+  fired = new Set()
+  triggers = reminderEnabled ? buildTriggers(reminders, config.examInfos) : []
+  preload(reminders)
+}
+
+function checkReminders(t) {
+  if (!reminderEnabled || !triggers.length) return
+  const due = dueTriggers(triggers, fired, t.getTime())
+  for (const d of due) {
+    fired.add(d.key)
+    playAudio(d.audio)
+  }
 }
 
 function onVisible() {
@@ -448,7 +217,6 @@ onMounted(async () => {
 
   try {
     await loadManifest()
-    audioList.value = audioNames()
   } catch (e) { /* 没有音频清单也能用 */ }
 
   try {
@@ -465,21 +233,15 @@ onMounted(async () => {
 
   loadReminders()
   rebuildTriggers()
-  loadPaper()
 
   timer = setInterval(() => {
-    const t = new Date()
-    now.value = t
-    checkReminders(t)
+    now.value = new Date()
+    // 提醒判定同样使用校正后的时间，偏移对时钟、状态、表格、提醒一致生效
+    checkReminders(clock.value)
   }, 1000)
 
   document.addEventListener('visibilitychange', onVisible)
-
-
 })
-
-watch(clock, () => loadPaper())
-watch(() => settings.zoom, applyZoom)
 
 onBeforeUnmount(() => {
   clearInterval(timer)

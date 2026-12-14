@@ -7,10 +7,10 @@
         rounded="pill"
         href="./settings/"
         :icon="smAndDown"
-        aria-label="外观"
+        aria-label="设置"
       >
-        <v-icon :icon="mdiPaletteOutline" start />
-        <template v-if="!smAndDown">外观</template>
+        <v-icon :icon="mdiCogOutline" start />
+        <template v-if="!smAndDown">设置</template>
       </v-btn>
       <v-btn
         variant="text"
@@ -76,7 +76,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
-import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiPaletteOutline, mdiInformationOutline, mdiGithub } from '../lib/icons.js'
+import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiCogOutline, mdiInformationOutline, mdiGithub } from '../lib/icons.js'
 
 const { smAndDown } = useDisplay()
 
