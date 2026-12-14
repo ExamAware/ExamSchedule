@@ -329,7 +329,8 @@ function applyTheme() {
     link.rel = 'stylesheet'
     document.head.appendChild(link)
   }
-  const url = `../exam/Styles/ealg/${siteIsDark() ? 'dark' : 'light'}.css`
+  const prefix = window.location.pathname.includes('/exam-next') ? '../exam/' : './'
+  const url = `${prefix}Styles/ealg/${siteIsDark() ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
   document.documentElement.style.zoom = settings.zoom
 }

@@ -1,7 +1,10 @@
 /* 音频：清单加载 + 单实例播放
  * 旧实现每次触发都 new Audio，还会互相打断；这里固定一个播放器。
  */
-const AUDIO_DIR = '../exam/'
+// 页面可能在 exam/ 或 exam-next/ 下，按位置选前缀
+const IN_NEXT = window.location.pathname.includes('/exam-next')
+const BOARD_DIR = IN_NEXT ? '../exam/' : './'
+const AUDIO_DIR = BOARD_DIR
 
 let manifest = null
 let player = null
@@ -9,7 +12,7 @@ let player = null
 export async function loadManifest() {
   if (manifest) return manifest
   try {
-    const res = await fetch('../exam/audio_files.json', { cache: 'no-store' })
+    const res = await fetch(BOARD_DIR + 'audio_files.json', { cache: 'no-store' })
     if (!res.ok) throw new Error('HTTP ' + res.status)
     manifest = await res.json()
   } catch (e) {

@@ -50,7 +50,11 @@ export async function loadConfig(search, baseUrl) {
   } catch (e) { /* 本地配置坏了就当没有 */ }
 
   // 页面可能部署在 exam/ 或 exam-next/，两种层级都试一下
-  for (const candidate of ['exam_config.json', '../exam/exam_config.json']) {
+  const inNext = window.location.pathname.includes('/exam-next')
+  const candidates = inNext
+    ? ['../exam/exam_config.json', 'exam_config.json']
+    : ['exam_config.json', '../exam/exam_config.json']
+  for (const candidate of candidates) {
     try {
       const res = await fetch(new URL(candidate, base), { cache: 'no-store' })
       if (res.ok) return { data: await res.json(), source: 'file' }

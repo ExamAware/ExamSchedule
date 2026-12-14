@@ -17,7 +17,6 @@ const items = [
   'edit',
   'settings',
   'exam',
-  'exam-next',
   'favicon.ico',
   'icon.png',
   'github-icon.png',

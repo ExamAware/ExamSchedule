@@ -17,7 +17,7 @@ const pages = [
   { from: 'editor/time.html', to: 'time/index.html', prefix: '../bundle/' },
   { from: 'editor/edit.html', to: 'edit/index.html', prefix: '../bundle/' },
   { from: 'editor/settings.html', to: 'settings/index.html', prefix: '../bundle/' },
-  { from: 'editor/exam.html', to: 'exam-next/index.html', prefix: '../bundle/' }
+  { from: 'editor/exam.html', to: 'exam/index.html', prefix: '../bundle/' }
 ]
 
 // 1. 资源：build/bundle -> ./bundle
