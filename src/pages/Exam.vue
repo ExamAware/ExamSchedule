@@ -158,7 +158,7 @@ function applyTheme() {
     link.rel = 'stylesheet'
     document.head.appendChild(link)
   }
-  const prefix = window.location.pathname.includes('/exam-next') ? '../exam/' : './'
+  const prefix = /\/exam\/(index\.html)?$/.test(window.location.pathname) ? './' : '../exam/'
   const url = `${prefix}Styles/ealg/${dark ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
   applyZoom()

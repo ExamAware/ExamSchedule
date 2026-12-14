@@ -2,6 +2,10 @@
   <div class="reminder-editor">
     <v-switch v-model="enabled" label="启用提醒" color="primary" hide-details class="mb-4" />
 
+    <v-alert v-if="!audioList.length" type="warning" variant="tonal" density="compact" class="mb-3">
+      音频清单加载失败，暂时无法选择铃声
+    </v-alert>
+
     <template v-if="enabled">
       <div v-for="(r, i) in list" :key="i" class="row">
         <v-select
@@ -57,7 +61,7 @@
         <v-btn variant="text" @click="stopAll">停止播放</v-btn>
       </div>
 
-      <p class="tip">提醒按考试时间触发，只在看板页面打开时播放。</p>
+      <p class="tip">提醒按考试时间触发，只在看板页面打开时播放。可选音频 {{ audioList.length }} 项。</p>
     </template>
   </div>
 </template>

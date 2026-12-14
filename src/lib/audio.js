@@ -1,9 +1,12 @@
 /* 音频：清单加载 + 单实例播放
  * 旧实现每次触发都 new Audio，还会互相打断；这里固定一个播放器。
  */
-// 页面可能在 exam/ 或 exam-next/ 下，按位置选前缀
-const IN_NEXT = window.location.pathname.includes('/exam-next')
-const BOARD_DIR = IN_NEXT ? '../exam/' : './'
+// 页面可能在 exam/ 下，也可能在 edit/ 等其他同级目录，按位置解析到 exam/
+function resolveBoardDir() {
+  const path = window.location.pathname
+  return /\/exam\/(index\.html)?$/.test(path) ? './' : '../exam/'
+}
+const BOARD_DIR = resolveBoardDir()
 const AUDIO_DIR = BOARD_DIR
 
 let manifest = null
