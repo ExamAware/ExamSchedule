@@ -1,13 +1,10 @@
 <template>
   <v-app class="es-app">
-    <v-app-bar flat color="surface" height="64" class="es-bar">
+    <v-app-bar flat color="#121212" height="64" class="es-bar">
       <v-btn icon variant="text" aria-label="返回首页" @click="goHome">
         <v-icon :icon="mdiArrowLeft" />
       </v-btn>
-      <v-toolbar-title class="text-title-large">{{ config.examName || '考试安排' }}</v-toolbar-title>
-      <v-chip v-if="roomText" variant="tonal" class="ml-2">{{ roomText }}</v-chip>
-
-      <v-spacer />
+      <div class="es-bar-spacer" />
 
       <v-btn icon variant="text" aria-label="编辑配置" @click="openEditor">
         <v-icon :icon="mdiPencilOutline" />
@@ -15,7 +12,7 @@
       <v-btn icon variant="text" aria-label="全屏" @click="toggleFullscreen">
         <v-icon :icon="mdiFullscreen" />
       </v-btn>
-      <v-btn icon variant="text" aria-label="提醒设置" @click="openReminders">
+      <v-btn icon variant="text" aria-label="提醒设置" @click="reminderOpen = true">
         <v-icon :icon="mdiBellOutline" />
       </v-btn>
       <v-btn icon variant="text" aria-label="显示设置" @click="settingsOpen = true">
@@ -23,86 +20,99 @@
       </v-btn>
     </v-app-bar>
 
-    <v-main>
-      <v-container fluid class="es-main">
-        <v-row dense>
-          <!-- 左：时钟与状态 -->
-          <v-col cols="12" md="5">
-            <v-card class="es-clock-card" variant="flat">
-              <div class="es-clock">{{ clockText }}</div>
-            </v-card>
+    <v-main class="es-main">
+    <div class="container">
+      <h1 id="examName">
+        {{ config.examName || '考试安排' }}
+        <span id="room">{{ roomText }}</span>
+      </h1>
+      <p id="message">{{ config.message }}</p>
 
-            <v-card class="es-state-card mt-4" variant="flat">
-              <v-card-text>
-                <div class="es-subject">{{ state.subject }}</div>
-                <div v-if="state.timing" class="es-timing">{{ state.timing }}</div>
-                <div v-if="state.remaining" class="es-remaining" :class="remainingClass">{{ state.remaining }}</div>
-                <div v-if="state.status" class="es-status" :class="statusClass">{{ state.status }}</div>
+      <div class="content">
+        <div class="left-column">
+          <div class="clock-section">
+            <div id="current-time">{{ clockText }}</div>
+          </div>
 
-                <div v-if="state.showPaper" class="es-paper">
-                  <div class="es-paper-group">
-                    <span class="es-paper-label">试卷</span>
-                    <v-btn icon size="small" variant="text" aria-label="减少" @click="bumpPaper('paperCount', -1)">
-                      <v-icon :icon="mdiMinus" size="18" />
-                    </v-btn>
-                    <span class="es-paper-value">{{ paper.paperCount }}</span>
-                    <v-btn icon size="small" variant="text" aria-label="增加" @click="bumpPaper('paperCount', 1)">
-                      <v-icon :icon="mdiPlus" size="18" />
-                    </v-btn>
-                    <span class="es-paper-unit">张</span>
-                  </div>
-                  <div class="es-paper-group">
-                    <span class="es-paper-label">答题卡</span>
-                    <v-btn icon size="small" variant="text" aria-label="减少" @click="bumpPaper('sheetCount', -1)">
-                      <v-icon :icon="mdiMinus" size="18" />
-                    </v-btn>
-                    <span class="es-paper-value">{{ paper.sheetCount }}</span>
-                    <v-btn icon size="small" variant="text" aria-label="增加" @click="bumpPaper('sheetCount', 1)">
-                      <v-icon :icon="mdiPlus" size="18" />
-                    </v-btn>
-                    <span class="es-paper-unit">张</span>
-                  </div>
-                </div>
-              </v-card-text>
-            </v-card>
-          </v-col>
+          <div class="info-section">
+            <div id="current-subject">{{ state.subject }}</div>
+            <div id="exam-timing">{{ state.timing }}</div>
+            <div
+              v-if="state.remaining"
+              id="remaining-time"
+              :style="{ color: state.remainingColor, fontWeight: state.remainingBold ? 'bold' : 'normal' }"
+            >{{ state.remaining }}</div>
+            <div v-if="state.status" id="status" :style="{ color: state.statusColor }">{{ state.status }}</div>
+          </div>
+        </div>
 
-          <!-- 右：科目表 -->
-          <v-col cols="12" md="7">
-            <v-card variant="flat" class="es-table-card">
-              <v-table density="compact" hover class="es-table">
-                <thead>
-                  <tr>
-                    <th class="es-th-date">时间</th>
-                    <th>科目</th>
-                    <th class="es-th-time">开始</th>
-                    <th class="es-th-time">结束</th>
-                    <th class="es-th-status">状态</th>
+        <div class="right-column">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>科目</th>
+                <th>开始</th>
+                <th>结束</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="group in groups" :key="group.date + group.slot">
+                <template v-for="(item, gi) in group.items" :key="item.name + item.start">
+                  <tr v-for="(subject, si) in item.subjects" :key="subject + si">
+                    <td v-if="gi === 0 && si === 0" :rowspan="group.rowspan" class="es-date-cell">
+                      {{ group.date }}<br>{{ group.slot }}
+                    </td>
+                    <td>{{ subject }}</td>
+                    <td v-if="si === 0" :rowspan="item.subjects.length">{{ hhmm(item.startAt) }}</td>
+                    <td v-if="si === 0" :rowspan="item.subjects.length">{{ hhmm(item.endAt) }}</td>
+                    <td v-if="si === 0" :rowspan="item.subjects.length">
+                      <span class="exam-status-tag" :class="'exam-status-' + item.status">{{ item.status }}</span>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  <template v-for="group in groups" :key="group.date + group.slot">
-                    <template v-for="(item, gi) in group.items" :key="item.name + item.start">
-                      <tr v-for="(subject, si) in item.subjects" :key="subject + si">
-                        <td v-if="gi === 0 && si === 0" :rowspan="group.rowspan" class="es-td-date">
-                          {{ group.date }}<br><span class="es-td-slot">{{ group.slot }}</span>
-                        </td>
-                        <td>{{ subject }}</td>
-                        <td v-if="si === 0" :rowspan="item.subjects.length">{{ hhmm(item.startAt) }}</td>
-                        <td v-if="si === 0" :rowspan="item.subjects.length">{{ hhmm(item.endAt) }}</td>
-                        <td v-if="si === 0" :rowspan="item.subjects.length">
-                          <span class="es-tag" :class="tagClass(item.status)">{{ item.status }}</span>
-                        </td>
-                      </tr>
-                    </template>
-                  </template>
-                </tbody>
-              </v-table>
-            </v-card>
-          </v-col>
-        </v-row>
-      </v-container>
+                </template>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     </v-main>
+
+    <!-- 试卷张数：沿用原来的右下角浮动面板 -->
+    <div v-if="state.showPaper" class="paper-count-container">
+      <div class="paper-input-group">
+        <label>试卷:</label>
+        <div class="count-control">
+          <div class="count-btn-group">
+            <button class="count-btn" aria-label="减少" @click="bumpPaper('paperCount', -1)">
+              <v-icon :icon="mdiMinus" size="20" />
+            </button>
+            <button class="count-btn" aria-label="增加" @click="bumpPaper('paperCount', 1)">
+              <v-icon :icon="mdiPlus" size="20" />
+            </button>
+          </div>
+          <input type="number" min="0" :value="paper.paperCount" @change="onPaperInput('paperCount', $event)" />
+        </div>
+        <span>张</span>
+      </div>
+      <div class="paper-input-group">
+        <label>答题卡:</label>
+        <div class="count-control">
+          <div class="count-btn-group">
+            <button class="count-btn" aria-label="减少" @click="bumpPaper('sheetCount', -1)">
+              <v-icon :icon="mdiMinus" size="20" />
+            </button>
+            <button class="count-btn" aria-label="增加" @click="bumpPaper('sheetCount', 1)">
+              <v-icon :icon="mdiPlus" size="20" />
+            </button>
+          </div>
+          <input type="number" min="0" :value="paper.sheetCount" @change="onPaperInput('sheetCount', $event)" />
+        </div>
+        <span>张</span>
+      </div>
+    </div>
 
     <!-- 显示设置 -->
     <v-dialog v-model="settingsOpen" max-width="440">
@@ -222,7 +232,6 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useTheme } from 'vuetify'
 import { loadConfig, computeState, groupByDate, loadPaperInfo, savePaperInfo } from '../lib/examData.js'
 import { buildTriggers, dueTriggers, normalizeReminders, CONDITIONS } from '../lib/reminders.js'
 import { loadManifest, audioNames, preload, playAudio, stopAudio as stopAudioPlay } from '../lib/audio.js'
@@ -234,7 +243,6 @@ import {
 const SETTINGS_KEY = 'examBoardSettings'
 const REMINDER_KEY = 'examBoardReminders'
 
-const theme = useTheme()
 const conditionOptions = CONDITIONS
 
 const config = reactive({ examName: '', message: '', examInfos: [], examReminders: [] })
@@ -259,23 +267,6 @@ const state = computed(() => computeState(config.examInfos, clock.value))
 const groups = computed(() => groupByDate(config.examInfos, clock.value))
 const roomText = computed(() => settings.room || '')
 
-const statusClass = computed(() => {
-  if (state.value.status.includes('即将结束')) return 'is-urgent'
-  if (state.value.status.includes('进行中')) return 'is-live'
-  if (state.value.status.includes('即将开始')) return 'is-soon'
-  if (state.value.status.includes('已结束')) return 'is-ended'
-  return 'is-idle'
-})
-
-const remainingClass = computed(() => (state.value.endingSoon ? 'is-urgent' : 'is-live'))
-
-function tagClass(status) {
-  if (status === '进行中') return 'tag-live'
-  if (status === '即将开始') return 'tag-soon'
-  if (status === '已结束') return 'tag-ended'
-  return 'tag-idle'
-}
-
 function hhmm(d) {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 }
@@ -297,7 +288,7 @@ function toggleFullscreen() {
   }
 }
 
-/* 试卷张数按考试区分，旧版全局共用一份，换场次会串 */
+/* 试卷张数按场次分开存 */
 function paperKey() {
   const c = state.value.current || state.value.next
   return c ? `${c.name}|${c.start}` : '__default__'
@@ -315,10 +306,30 @@ function bumpPaper(key, delta) {
   persistPaper()
 }
 
+function onPaperInput(key, e) {
+  paper[key] = Math.max(0, Number(e.target.value) || 0)
+  persistPaper()
+}
+
 function persistPaper() {
   const all = loadPaperInfo()
   all[paperKey()] = { paperCount: paper.paperCount, sheetCount: paper.sheetCount }
   savePaperInfo(all)
+}
+
+/* 主题：沿用 ealg 这套 MD3 样式表 */
+function applyTheme() {
+  const id = 'es-theme-link'
+  let link = document.getElementById(id)
+  if (!link) {
+    link = document.createElement('link')
+    link.id = id
+    link.rel = 'stylesheet'
+    document.head.appendChild(link)
+  }
+  const url = `../exam/Styles/ealg/${settings.dark ? 'dark' : 'light'}.css`
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url)
+  document.documentElement.style.zoom = settings.zoom
 }
 
 function loadSettings() {
@@ -331,17 +342,8 @@ function loadSettings() {
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings })) } catch (e) { /* 忽略 */ }
   settingsOpen.value = false
-  applyDisplay()
+  applyTheme()
   toast('设置已保存', 'success')
-}
-
-function applyDisplay() {
-  theme.global.name.value = settings.dark ? 'esDark' : 'esLight'
-  document.documentElement.style.zoom = settings.zoom
-}
-
-function openReminders() {
-  reminderOpen.value = true
 }
 
 function needsTime(condition) {
@@ -361,9 +363,7 @@ function testAudio() {
   if (!playAudio(first.audio)) toast('音频文件不可用', 'error')
 }
 
-function stopAudio() {
-  stopAudioPlay()
-}
+function stopAudio() { stopAudioPlay() }
 
 function saveReminders() {
   try {
@@ -403,7 +403,6 @@ function loadReminders() {
     }
   } catch (e) { /* 忽略 */ }
 
-  // 兼容旧版的 examReminders（存在配置里）
   const legacy = normalizeReminders(config.examReminders)
   reminders.value = legacy.length
     ? legacy
@@ -413,9 +412,13 @@ function loadReminders() {
       ]
 }
 
+function onVisible() {
+  if (document.visibilityState === 'visible') now.value = new Date()
+}
+
 onMounted(async () => {
   loadSettings()
-  applyDisplay()
+  applyTheme()
 
   try {
     await loadManifest()
@@ -444,17 +447,11 @@ onMounted(async () => {
     checkReminders(t)
   }, 1000)
 
-  // 切回前台立刻重算，避免后台节流导致时间滞后
   document.addEventListener('visibilitychange', onVisible)
-
 })
 
-function onVisible() {
-  if (document.visibilityState === 'visible') now.value = new Date()
-}
-
 watch(clock, () => loadPaper())
-watch(() => settings.zoom, () => { document.documentElement.style.zoom = settings.zoom })
+watch(() => [settings.dark, settings.zoom], applyTheme)
 
 onBeforeUnmount(() => {
   clearInterval(timer)
@@ -465,129 +462,61 @@ onBeforeUnmount(() => {
 
 <style>
 html, body { margin: 0; padding: 0; }
+
+/* ealg 主题表里 .container 是给旧按钮组留白的，这里腾出 app bar 的高度 */
 .es-app {
-  background: rgb(var(--v-theme-background)) !important;
-  min-height: 100vh;
-}
-.es-bar {
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  background: #121212 !important;
 }
 .es-main {
-  padding: 24px !important;
-  max-width: 1800px;
-  margin: 0 auto;
+  padding: 0 !important;
 }
-.es-clock-card {
-  background: rgb(var(--v-theme-surface));
-  border-radius: 24px !important;
+.es-bar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Roboto', 'HarmonyOS Sans SC', sans-serif;
 }
-.es-clock {
-  font-size: clamp(64px, 9vw, 190px);
-  line-height: 1.05;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-on-surface));
-  text-align: center;
-  padding: 12px 16px;
+.es-bar-spacer {
+  flex: 1 1 auto;
 }
-.es-state-card {
-  background: rgb(var(--v-theme-surface));
-  border-radius: 24px !important;
-}
-.es-subject {
-  font-size: clamp(22px, 2.4vw, 34px);
-  font-weight: 500;
-  margin-bottom: 6px;
-}
-.es-timing {
-  font-size: clamp(15px, 1.4vw, 20px);
-  color: rgba(var(--v-theme-on-surface), 0.62);
-  margin-bottom: 6px;
-}
-.es-remaining {
-  font-size: clamp(20px, 2vw, 28px);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 4px;
-}
-.es-status {
-  font-size: clamp(20px, 2vw, 28px);
-  font-weight: 500;
-}
-.is-live { color: rgb(var(--v-theme-success)); }
-.is-urgent { color: rgb(var(--v-theme-error)); }
-.is-soon { color: rgb(var(--v-theme-warning)); }
-.is-ended { color: rgb(var(--v-theme-error)); }
-.is-idle { color: rgba(var(--v-theme-on-surface), 0.7); }
 
-.es-paper {
-  display: flex;
-  gap: 32px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+/* 表格行距稍微收紧一点，其余保持主题原样 */
+.es-main .right-column table td,
+.es-main .right-column table th {
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
-.es-paper-group {
+.es-date-cell {
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+/* 试卷面板里的计数按钮 */
+.es-main .count-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 0;
+}
+.es-main .count-control {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
-.es-paper-label {
-  font-size: 14px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-  margin-right: 6px;
-}
-.es-paper-value {
-  min-width: 32px;
+.es-main .count-control input {
+  width: 72px;
   text-align: center;
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  border-radius: 8px;
+  padding: 4px 8px;
 }
-.es-paper-unit {
-  font-size: 13px;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+.es-main .count-btn-group {
+  display: flex;
+  flex-direction: column;
 }
-
-.es-table-card {
-  background: rgb(var(--v-theme-surface));
-  border-radius: 24px !important;
-  overflow: hidden;
-}
-.es-table :deep(th) {
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-  height: 40px !important;
-}
-.es-table :deep(td) {
-  font-size: clamp(15px, 1.5vw, 20px);
-  height: 44px !important;
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-  vertical-align: middle;
-}
-.es-th-date, .es-td-date { width: 108px; }
-.es-th-time { width: 92px; }
-.es-th-status { width: 108px; }
-.es-td-date {
-  white-space: nowrap;
-  font-size: clamp(13px, 1.2vw, 16px) !important;
-  color: rgba(var(--v-theme-on-surface), 0.66);
-}
-.es-td-slot { opacity: 0.75; }
-
-.es-tag {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: clamp(12px, 1.1vw, 15px);
-  white-space: nowrap;
-}
-.tag-live { background: rgba(var(--v-theme-success), 0.16); color: rgb(var(--v-theme-success)); }
-.tag-soon { background: rgba(var(--v-theme-warning), 0.16); color: rgb(var(--v-theme-warning)); }
-.tag-ended { background: rgba(var(--v-theme-error), 0.12); color: rgb(var(--v-theme-error)); }
-.tag-idle { background: rgba(var(--v-theme-on-surface), 0.08); color: rgba(var(--v-theme-on-surface), 0.7); }
 
 .es-slider-row {
   display: flex;
@@ -608,7 +537,6 @@ html, body { margin: 0; padding: 0; }
 .es-reminder-audio { flex: 1 1 auto; min-width: 120px; }
 
 @media (max-width: 960px) {
-  .es-main { padding: 16px !important; }
   .es-reminder-row { flex-wrap: wrap; }
   .es-reminder-cond, .es-reminder-time, .es-reminder-time-wide { flex: 1 1 100%; max-width: none; }
 }
