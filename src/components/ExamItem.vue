@@ -5,13 +5,13 @@
       <v-chip v-if="duration" size="small" variant="tonal" density="comfortable">{{ duration }}</v-chip>
       <v-spacer />
       <v-btn icon variant="text" size="small" :disabled="index === 0" aria-label="上移" @click="$emit('move', -1)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 5l7 7h-4v7h-6v-7H5z"/></svg>
+        <v-icon :icon="mdiArrowUp" />
       </v-btn>
       <v-btn icon variant="text" size="small" :disabled="last" aria-label="下移" @click="$emit('move', 1)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 19l-7-7h4V5h6v7h4z"/></svg>
+        <v-icon :icon="mdiArrowDown" />
       </v-btn>
       <v-btn icon variant="text" size="small" aria-label="删除本场" @click="$emit('remove')">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <v-icon :icon="mdiDeleteOutline" />
       </v-btn>
     </div>
 
@@ -25,13 +25,13 @@
             :error-messages="errors.name ? [errors.name] : []"
           />
         </v-col>
-        <v-col cols="12" sm="6">
+        <v-col cols="12">
           <TimeField v-model="exam.startText" label="开始" placeholder="2026-06-07 08:30" :error="errors.start || ''" />
         </v-col>
-        <v-col cols="12" sm="6">
+        <v-col cols="12">
           <TimeField v-model="exam.endText" label="结束" placeholder="2026-06-07 11:00" :error="errors.end || ''" />
         </v-col>
-        <v-col cols="12" sm="6">
+        <v-col cols="12">
           <v-text-field
             v-model.number="exam.alertTime"
             type="number"
@@ -51,6 +51,7 @@
 import { computed } from 'vue'
 import TimeField from './TimeField.vue'
 import { durationLabel } from '../lib/helpers.js'
+import { mdiArrowUp, mdiArrowDown, mdiDeleteOutline } from '../lib/icons.js'
 
 const props = defineProps({
   exam: { type: Object, required: true },

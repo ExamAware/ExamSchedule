@@ -2,9 +2,7 @@
   <v-app class="about-app">
     <v-app-bar flat color="surface" height="64" class="page-bar">
       <v-btn icon variant="text" href="../" aria-label="返回首页">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-          <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/>
-        </svg>
+        <v-icon :icon="mdiArrowLeft" />
       </v-btn>
       <v-toolbar-title class="text-title-large">关于 ExamSchedule</v-toolbar-title>
     </v-app-bar>
@@ -88,6 +86,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { mdiArrowLeft } from '../lib/icons.js'
 
 const license = ref('正在加载许可证内容...')
 

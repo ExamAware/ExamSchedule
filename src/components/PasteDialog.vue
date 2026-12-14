@@ -4,7 +4,7 @@
       <v-toolbar color="transparent" density="comfortable">
         <v-toolbar-title class="text-title-large">批量粘贴</v-toolbar-title>
         <v-btn icon variant="text" aria-label="关闭" @click="$emit('update:modelValue', false)">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <v-icon :icon="mdiClose" />
         </v-btn>
       </v-toolbar>
       <v-card-text class="pt-0 flex-grow-1 d-flex flex-column">
@@ -34,6 +34,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useDisplay } from 'vuetify'
+import { mdiClose } from '../lib/icons.js'
 
 const props = defineProps({ modelValue: Boolean })
 const emit = defineEmits(['update:modelValue', 'apply'])

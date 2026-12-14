@@ -17,9 +17,7 @@
           :aria-label="label + '，选择日期'"
           @click.stop="open('date')"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-            <path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v9H5v-9h14z"/>
-          </svg>
+          <v-icon :icon="mdiCalendarMonthOutline" size="18" />
         </v-btn>
         <v-btn
           icon
@@ -29,9 +27,7 @@
           :aria-label="label + '，选择时间'"
           @click.stop="open('time')"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"/>
-          </svg>
+          <v-icon :icon="mdiClockTimeFourOutline" size="18" />
         </v-btn>
       </div>
     </template>
@@ -42,9 +38,7 @@
       <v-toolbar color="transparent" density="comfortable">
         <v-toolbar-title class="text-title-large">{{ label }}</v-toolbar-title>
         <v-btn icon variant="text" width="40" height="40" aria-label="关闭" @click="dialog = false">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>
+          <v-icon :icon="mdiClose" size="20" />
         </v-btn>
       </v-toolbar>
 
@@ -122,6 +116,7 @@
 import { computed, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import { parseDateTime, isoToDateParts, pad } from '../lib/timeParse.js'
+import { mdiCalendarMonthOutline, mdiClockTimeFourOutline, mdiClose } from '../lib/icons.js'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -258,6 +253,10 @@ function confirm() {
   display: flex;
   align-items: center;
   gap: 0;
+}
+.field-actions :deep(.v-btn) {
+  width: 32px;
+  height: 32px;
 }
 .picker-preview {
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);

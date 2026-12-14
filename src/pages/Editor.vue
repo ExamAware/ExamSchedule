@@ -2,9 +2,7 @@
   <v-app>
     <v-app-bar flat color="surface" height="64" class="app-bar">
       <v-btn icon variant="text" aria-label="返回首页" @click="goBack">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-          <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/>
-        </svg>
+        <v-icon :icon="mdiArrowLeft" />
       </v-btn>
       <v-toolbar-title class="text-title-large">考试配置编辑器</v-toolbar-title>
     </v-app-bar>
@@ -148,9 +146,7 @@
       <v-card>
         <v-card-item>
           <v-card-title class="text-title-large d-flex align-center ga-2">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="rgb(var(--v-theme-error))" aria-hidden="true">
-              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-            </svg>
+            <v-icon :icon="mdiAlertOutline" color="error" />
             清除本机配置？
           </v-card-title>
         </v-card-item>
@@ -181,6 +177,7 @@ import {
   LS_KEY, fromConfig, buildConfig, validateExams, loadLocal, saveLocal, clearLocal,
   configFromQuery, shareLink, parseDateTime, isoToDateParts
 } from '../lib/helpers.js'
+import { mdiArrowLeft, mdiAlertOutline } from '../lib/icons.js'
 
 const { smAndDown } = useDisplay()
 

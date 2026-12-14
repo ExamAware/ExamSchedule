@@ -2,9 +2,7 @@
   <v-app>
     <v-app-bar flat color="surface" class="app-bar" height="64">
       <v-btn icon variant="text" aria-label="返回首页" href="../">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-          <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/>
-        </svg>
+        <v-icon :icon="mdiArrowLeft" />
       </v-btn>
       <v-toolbar-title class="text-title-large">外观设置</v-toolbar-title>
     </v-app-bar>
@@ -121,6 +119,7 @@
 import { ref, watch } from 'vue'
 import { useTheme } from 'vuetify'
 import { PRESET_COLORS, loadTheme, saveTheme, clearTheme, systemPrefersDark, lighten } from '../lib/siteTheme.js'
+import { mdiArrowLeft } from '../lib/icons.js'
 
 const theme = useTheme()
 const presets = PRESET_COLORS
