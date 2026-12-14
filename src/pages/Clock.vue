@@ -117,15 +117,15 @@
               v-for="c in colors"
               :key="c.value"
               class="swatch"
-              :class="{ active: clockColor.toLowerCase() === c.value.toLowerCase() }"
-              :style="{ background: c.value }"
-              :title="c.name"
-              :aria-label="c.name"
+              :class="{ active: clockColor === c.value }"
+              :style="{ background: swatchColor(c) }"
+              :title="swatchName(c)"
+              :aria-label="swatchName(c)"
               @click="clockColor = c.value"
             />
           </div>
           <v-color-input
-            v-model="clockColor"
+            :model-value="clockColor === 'default' ? themePrimary : clockColor"
             mode="hex"
             :modes="['hex', 'rgb', 'hsl']"
             variant="outlined"
@@ -133,6 +133,7 @@
             hide-details
             label="自定义颜色"
             class="mt-3"
+            @update:model-value="clockColor = $event"
           />
         </div>
 
@@ -179,8 +180,8 @@ const fonts = [
 ]
 
 const colors = [
-  { name: '默认', value: '#90CAF9' },
-  { name: '白', value: '#FFFFFF' },
+  { name: '默认', value: 'default' },
+  { name: '高对比', value: '#FFFFFF' },
   { name: '暖白', value: '#FFE9C7' },
   { name: '绿', value: '#7BE38A' },
   { name: '橙', value: '#FFB74D' },
@@ -202,7 +203,7 @@ const immersive = ref(false)
 const mode = ref('digital')
 const fontSize = ref(180)
 const fontFamily = ref(fonts[0].value)
-const clockColor = ref(colors[0].value)
+const clockColor = ref('default')
 const use24h = ref(true)
 const showSeconds = ref(true)
 const showDate = ref(true)
@@ -236,12 +237,30 @@ const dateText = computed(() => {
 })
 
 const isDark = computed(() => theme.global.current.value.dark)
-// 用户选的色在另一种主题下可能看不见，渲染前按背景调一次对比度
-const renderColor = computed(() => ensureContrast(clockColor.value, isDark.value))
+const themePrimary = computed(() => theme.global.current.value.colors.primary || '#1976D2')
+
+// 「默认」跟随主题主色，其余是用户自选
+const baseColor = computed(() => (clockColor.value === 'default' ? themePrimary.value : clockColor.value))
+// 在另一种主题下可能看不见，渲染前按背景调一次对比度
+const renderColor = computed(() => ensureContrast(baseColor.value, isDark.value))
+
+function swatchBase(c) {
+  return c.value === 'default' ? themePrimary.value : c.value
+}
+
+function swatchColor(c) {
+  return ensureContrast(swatchBase(c), isDark.value)
+}
+
+function swatchName(c) {
+  if (c.value === 'default') return '默认（跟随主题色）'
+  if (c.value === '#FFFFFF') return isDark.value ? '白' : '黑'
+  return c.name
+}
 
 const colorLabel = computed(() => {
-  const hit = colors.find((c) => c.value.toLowerCase() === clockColor.value.toLowerCase())
-  return hit ? hit.name : clockColor.value
+  if (clockColor.value === 'default') return '跟随主题色'
+  return clockColor.value
 })
 
 // 数字时钟：字号由滑块决定，超出容器时整体等比缩小，不换行也不裁切

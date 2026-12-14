@@ -30,17 +30,25 @@ function mixTo(rgb, target, t) {
   return rgb.map((v, i) => v + (target[i] - v) * t)
 }
 
+function isNeutral(rgb) {
+  return Math.max(...rgb) - Math.min(...rgb) < 24
+}
+
 /**
  * 让颜色在当前背景上保持可读：
- * 深色背景提亮，浅色背景压暗，色相尽量保留。
+ * 中性色（黑白灰）直接换成纯黑或纯白，不混成灰；
+ * 有彩度的颜色保留色相，按需提亮或压暗。
  */
 export function ensureContrast(hex, dark, minRatio = 4.5) {
   const rgb = parseHex(hex)
   if (!rgb) return hex
 
   const bgLum = dark ? luminance([18, 18, 18]) : luminance([245, 246, 247])
-  const target = dark ? [255, 255, 255] : [0, 0, 0]
+  if (contrast(luminance(rgb), bgLum) >= minRatio) return toHex(rgb)
 
+  if (isNeutral(rgb)) return dark ? '#FFFFFF' : '#000000'
+
+  const target = dark ? [255, 255, 255] : [0, 0, 0]
   let cur = rgb
   for (let i = 0; i < 12; i++) {
     if (contrast(luminance(cur), bgLum) >= minRatio) return toHex(cur)
