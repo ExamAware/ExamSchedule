@@ -38,6 +38,7 @@
         </div>
 
         <div class="right-column">
+          <v-card variant="flat" class="es-table-card">
           <v-table class="es-table">
             <thead>
               <tr>
@@ -66,6 +67,7 @@
               </template>
             </tbody>
           </v-table>
+          </v-card>
         </div>
       </div>
     </div>
@@ -426,26 +428,60 @@ html.theme-light {
   overflow-x: auto;
 }
 
-/* 收紧边距，提高信息密度：大屏上这些留白纯属浪费 */
+/* 尺寸照搬 ealg 主题：容器 24 / 90%，卡片 24 / 圆角 14，字号沿用原值 */
 .es-main .container {
-  /* 顶部要让开 64px 的 app bar */
-  padding: 72px 20px 14px !important;
-  max-width: 97% !important;
+  /* 顶部额外让开 64px 的 app bar，其余与原版一致 */
+  padding: 88px 24px 24px !important;
+  max-width: 95% !important;
 }
 .es-main h1 {
-  font-size: 2.6rem !important;
-  margin: 0 0 6px !important;
+  font-size: 3.5rem !important;
+  margin: 0 0 16px !important;
 }
 .es-main #message {
-  font-size: 1.5rem !important;
-  margin: 0 0 12px !important;
+  font-size: 1.8rem !important;
+  margin: 0 0 24px !important;
 }
 .es-main .content {
-  gap: 16px !important;
+  gap: 24px !important;
 }
+/* 与旧版一致：两列各占一半，min-width 0 防止被内容撑开 */
+.es-main .left-column,
+.es-main .right-column {
+  width: 50%;
+  min-width: 0;
+}
+
+/* 左列两张卡与右列表格卡：原版 .clock-section/.info-section/.right-column 的样子 */
+.es-clock-card,
+.es-info-card {
+  background: var(--es-card, #212121) !important;
+  border-radius: 14px !important;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.es-info-card #current-subject,
+.es-info-card #exam-timing,
+.es-info-card #remaining-time,
+.es-info-card #status {
+  font-size: 3rem;
+  margin: 16px 0;
+}
+.es-info-card #current-subject:first-child {
+  margin-top: 0;
+}
+
+.es-table-card {
+  background: var(--es-card, #212121) !important;
+  border-radius: 14px !important;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
 .es-table {
-  margin-top: 0 !important;
-  min-width: 620px;
+  margin-top: 0;
+  border-radius: 14px;
+  min-width: 0;
   background: var(--es-card, #212121) !important;
   border-radius: 14px;
   overflow: hidden;
