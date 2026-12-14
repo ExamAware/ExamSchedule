@@ -52,7 +52,7 @@
 
 ### 开发
 
-整站用 Vue 3 + Vuetify 4 编写，源码在 `editor/`，构建后由脚本分发到各页面目录。
+整站用 Vue 3 + Vuetify 4 编写。`editor/` 放页面模板，`src/` 放组件与逻辑，构建后由脚本分发到各页面目录。
 
 ```bash
 npm install

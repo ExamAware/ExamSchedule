@@ -3,16 +3,16 @@ import { resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 
-// 源码在 editor/，构建产物先落到 build/，再由 scripts/deploy.mjs 分发到各页面目录
+// 页面模板在 editor/，组件源码在 src/，构建产物先落到 build/
+// 再由 scripts/deploy.mjs 分发到各页面目录
 export default defineConfig({
-  root: 'editor',
   base: './',
   plugins: [
     vue({ template: { transformAssetUrls } }),
     Vuetify({ autoImport: true })
   ],
   build: {
-    outDir: '../build',
+    outDir: 'build',
     emptyOutDir: true,
     assetsDir: 'bundle',
     target: 'es2019',

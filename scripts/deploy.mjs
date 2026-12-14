@@ -10,12 +10,13 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const buildDir = join(root, 'build')
 
+// 构建产物按相对项目根的路径落在 build/editor/ 下
 const pages = [
-  { from: 'home.html', to: 'index.html', prefix: './bundle/' },
-  { from: 'about.html', to: 'about/index.html', prefix: '../bundle/' },
-  { from: 'time.html', to: 'time/index.html', prefix: '../bundle/' },
-  { from: 'edit.html', to: 'edit/index.html', prefix: '../bundle/' },
-  { from: 'settings.html', to: 'settings/index.html', prefix: '../bundle/' }
+  { from: 'editor/home.html', to: 'index.html', prefix: './bundle/' },
+  { from: 'editor/about.html', to: 'about/index.html', prefix: '../bundle/' },
+  { from: 'editor/time.html', to: 'time/index.html', prefix: '../bundle/' },
+  { from: 'editor/edit.html', to: 'edit/index.html', prefix: '../bundle/' },
+  { from: 'editor/settings.html', to: 'settings/index.html', prefix: '../bundle/' }
 ]
 
 // 1. 资源：build/bundle -> ./bundle
@@ -25,9 +26,12 @@ await cp(join(buildDir, 'bundle'), join(root, 'bundle'), { recursive: true })
 // 2. 页面
 for (const p of pages) {
   const src = await readFile(join(buildDir, p.from), 'utf8')
-  const html = p.prefix === './bundle/'
-    ? src
-    : src.replaceAll('"./bundle/', `"${p.prefix}`).replaceAll("'./bundle/", `'${p.prefix}`)
+  // 构建时页面模板在 editor/ 下，资源引用一律是 ../bundle/
+  // 分发到目标页面后要按各自的层级改写
+  // 先换成占位符再落位，避免目标前缀同样是 ../bundle/ 时误判
+  const html = src
+    .replaceAll('../bundle/', '__BUNDLE__/')
+    .replaceAll('__BUNDLE__/', p.prefix)
   const target = join(root, p.to)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, html, 'utf8')
