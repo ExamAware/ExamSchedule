@@ -14,7 +14,14 @@ import {
   mdiArrowUp,
   mdiArrowDown,
   mdiDeleteOutline,
-  mdiAlertOutline
+  mdiAlertOutline,
+  mdiBullhornOutline,
+  mdiCellphoneLink,
+  mdiOpenInNew,
+  mdiAccountGroupOutline,
+  mdiBookOpenPageVariantOutline,
+  mdiScaleBalance,
+  mdiSourceBranch
 } from '@mdi/js'
 
 export {
@@ -32,5 +39,12 @@ export {
   mdiArrowUp,
   mdiArrowDown,
   mdiDeleteOutline,
-  mdiAlertOutline
+  mdiAlertOutline,
+  mdiBullhornOutline,
+  mdiCellphoneLink,
+  mdiOpenInNew,
+  mdiAccountGroupOutline,
+  mdiBookOpenPageVariantOutline,
+  mdiScaleBalance,
+  mdiSourceBranch
 }
