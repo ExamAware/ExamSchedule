@@ -617,7 +617,7 @@ html, body { margin: 0; padding: 0; }
   height: 40px !important;
 }
 .es-table :deep(tbody tr:hover) {
-  background: rgba(255, 255, 255, 0.04);
+  background-color: #555555 !important;
 }
 .es-date-cell {
   white-space: nowrap;
