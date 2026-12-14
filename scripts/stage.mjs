@@ -21,8 +21,7 @@ const items = [
   'icon.png',
   'github-icon.png',
   'announcement.json',
-  'LICENSE',
-  'CNAME'
+  'LICENSE'
 ]
 
 for (const item of items) {
