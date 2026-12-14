@@ -336,7 +336,12 @@ function applyTheme() {
   const prefix = window.location.pathname.includes('/exam-next') ? '../exam/' : './'
   const url = `${prefix}Styles/ealg/${dark ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
-  document.documentElement.style.zoom = settings.zoom
+}
+
+/* 只缩放看板内容；缩放到 html 上会把 teleport 出去的弹窗一起拉变形 */
+function applyZoom() {
+  const el = document.querySelector('.container')
+  if (el) el.style.zoom = settings.zoom
 }
 
 function loadSettings() {
@@ -456,10 +461,11 @@ onMounted(async () => {
 
   document.addEventListener('visibilitychange', onVisible)
 
+
 })
 
 watch(clock, () => loadPaper())
-watch(() => settings.zoom, applyTheme)
+watch(() => settings.zoom, applyZoom)
 
 onBeforeUnmount(() => {
   clearInterval(timer)
@@ -618,7 +624,11 @@ html.theme-light {
 }
 
 /* 表格：结构与组件换成 v-table，视觉照搬 ealg 里的 table */
+.es-main .container {
+  overflow-x: auto;
+}
 .es-table {
+  min-width: 620px;
   background: var(--es-card, #212121) !important;
   border-radius: 14px;
   overflow: hidden;
