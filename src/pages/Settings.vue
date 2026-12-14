@@ -58,18 +58,12 @@
               <v-color-input
                 v-model="primary"
                 mode="hex"
-                :modes="['hex']"
-                hide-canvas
-                hide-sliders
-                hide-inputs
-                :swatches="swatchRows"
-                show-swatches
+                :modes="['hex', 'rgb', 'hsl']"
                 variant="outlined"
                 density="comfortable"
                 hide-details
                 label="自定义主色"
-                aria-label="自定义主色"
-                style="max-width: 220px"
+                style="max-width: 240px"
                 @update:model-value="onCustomColor"
               />
               <v-btn variant="text" @click="resetColor">恢复默认</v-btn>

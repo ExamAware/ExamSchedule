@@ -24,7 +24,7 @@
           v-if="mode === 'analog'"
           :now="now"
           :size="analogSize"
-          :color="clockColor"
+          :color="renderColor"
           :show-seconds="showSeconds"
           :show-tick-labels="showTickLabels"
         />
@@ -47,18 +47,51 @@
       <div class="drawer-body">
         <div class="field">
           <div class="field-label"><span>时钟样式</span></div>
-          <v-btn-toggle v-model="mode" mandatory color="primary" variant="outlined" divided>
-            <v-btn value="digital" class="flex-1">数字</v-btn>
-            <v-btn value="analog" class="flex-1">模拟</v-btn>
-          </v-btn-toggle>
+          <div class="mode-group">
+            <v-btn
+              rounded="pill"
+              :variant="mode === 'digital' ? 'flat' : 'outlined'"
+              :color="mode === 'digital' ? 'primary' : undefined"
+              @click="mode = 'digital'"
+            >
+              数字
+            </v-btn>
+            <v-btn
+              rounded="pill"
+              :variant="mode === 'analog' ? 'flat' : 'outlined'"
+              :color="mode === 'analog' ? 'primary' : undefined"
+              @click="mode = 'analog'"
+            >
+              模拟
+            </v-btn>
+          </div>
         </div>
 
         <div class="field">
-          <div class="field-label">
-            <span>{{ mode === 'analog' ? '表盘大小' : '字号' }}</span>
-            <span class="field-value">{{ fontSize }} px</span>
+          <div class="field-label"><span>{{ mode === 'analog' ? '表盘大小' : '字号' }}</span></div>
+          <div class="size-row">
+            <v-slider
+              v-model="fontSize"
+              :min="60"
+              :max="mode === 'analog' ? 600 : 400"
+              :step="10"
+              color="primary"
+              hide-details
+              class="flex-1"
+            />
+            <v-text-field
+              v-model.number="fontSize"
+              type="number"
+              :min="40"
+              :max="2000"
+              suffix="px"
+              density="compact"
+              variant="outlined"
+              hide-details
+              hide-spin-buttons
+              class="size-input"
+            />
           </div>
-          <v-slider v-model="fontSize" :min="60" :max="320" :step="10" color="primary" hide-details />
         </div>
 
         <div v-if="mode === 'digital'" class="field">
@@ -94,12 +127,7 @@
           <v-color-input
             v-model="clockColor"
             mode="hex"
-            :modes="['hex']"
-            hide-canvas
-            hide-sliders
-            hide-inputs
-            :swatches="colorSwatches"
-            show-swatches
+            :modes="['hex', 'rgb', 'hsl']"
             variant="outlined"
             density="comfortable"
             hide-details
@@ -135,8 +163,9 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay, useTheme } from 'vuetify'
 import ClockAnalog from '../components/ClockAnalog.vue'
+import { ensureContrast } from '../lib/color.js'
 import { mdiArrowLeft, mdiClose, mdiFullscreen, mdiTuneVariant } from '../lib/icons.js'
 
 const STORAGE_KEY = 'clockSettings'
@@ -166,6 +195,7 @@ const colorSwatches = [
 ]
 
 const { smAndDown } = useDisplay()
+const theme = useTheme()
 
 const drawer = ref(false)
 const immersive = ref(false)
@@ -205,6 +235,10 @@ const dateText = computed(() => {
   return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 ${weekdays[d.getDay()]}`
 })
 
+const isDark = computed(() => theme.global.current.value.dark)
+// 用户选的色在另一种主题下可能看不见，渲染前按背景调一次对比度
+const renderColor = computed(() => ensureContrast(clockColor.value, isDark.value))
+
 const colorLabel = computed(() => {
   const hit = colors.find((c) => c.value.toLowerCase() === clockColor.value.toLowerCase())
   return hit ? hit.name : clockColor.value
@@ -214,11 +248,11 @@ const colorLabel = computed(() => {
 const timeStyle = computed(() => ({
   fontSize: (fontSize.value * scale.value) + 'px',
   fontFamily: fontFamily.value,
-  color: clockColor.value
+  color: renderColor.value
 }))
 
 // 模拟表盘：直径跟随同一滑块
-const analogSize = computed(() => Math.round(Math.min(fontSize.value * 2.4, 620)))
+const analogSize = computed(() => Math.round(fontSize.value * 2.4))
 
 function fit() {
   if (mode.value !== 'digital') return
@@ -262,7 +296,7 @@ function saveSettings() {
       mode: mode.value,
       fontSize: fontSize.value,
       fontFamily: fontFamily.value,
-      color: clockColor.value,
+      color: renderColor.value,
       use24h: use24h.value,
       showSeconds: showSeconds.value,
       showDate: showDate.value,
@@ -370,6 +404,23 @@ html, body, #app { margin: 0; }
 }
 .drawer-body { padding: 8px 20px 24px; }
 .field { margin-bottom: 20px; }
+.mode-group {
+  display: flex;
+  gap: 12px;
+}
+.mode-group .v-btn {
+  flex: 1;
+  height: 44px;
+}
+.size-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.size-input {
+  max-width: 118px;
+  flex: 0 0 auto;
+}
 .field-label {
   display: flex;
   justify-content: space-between;

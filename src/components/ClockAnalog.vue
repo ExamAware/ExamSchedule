@@ -1,5 +1,13 @@
 <template>
-  <svg class="analog" :width="size" :height="size" viewBox="0 0 200 200" role="img" :aria-label="label">
+  <svg
+    class="analog"
+    :width="size"
+    :height="size"
+    :style="{ color }"
+    viewBox="0 0 200 200"
+    role="img"
+    :aria-label="label"
+  >
     <!-- 表盘 -->
     <circle cx="100" cy="100" r="92" class="dial" />
     <circle cx="100" cy="100" r="92" class="dial-ring" />
@@ -87,6 +95,8 @@ const ticks = computed(() => {
   display: block;
   margin: 0 auto;
   max-width: 100%;
+  max-height: calc(100vh - 210px);
+  width: auto;
   height: auto;
 }
 .dial {
@@ -124,8 +134,9 @@ const ticks = computed(() => {
   stroke-width: 4;
 }
 .hand-second {
-  stroke: rgb(var(--v-theme-error));
+  stroke: currentColor;
   stroke-width: 2;
+  opacity: .55;
 }
 .pin {
   fill: currentColor;
