@@ -301,7 +301,7 @@ html.theme-light {
 .es-info-card {
   background: var(--es-card, #212121) !important;
   border-radius: 20px !important;
-  padding: 24px;
+  padding: 12px 20px;
 }
 .es-clock-card :deep(.v-card-text),
 .es-info-card :deep(.v-card-text) {
@@ -314,7 +314,15 @@ html.theme-light {
 .es-info-card #exam-timing,
 .es-info-card #remaining-time,
 .es-info-card #status {
-  margin: 8px 0;
+  margin: 4px 0;
+}
+.es-info-card #current-subject,
+.es-info-card #remaining-time,
+.es-info-card #status {
+  font-size: 2.4rem;
+}
+.es-info-card #exam-timing {
+  font-size: 2rem;
 }
 .es-info-card #current-subject:first-child {
   margin-top: 0;
@@ -417,7 +425,26 @@ html.theme-light {
 .es-main .container {
   overflow-x: auto;
 }
+
+/* 收紧边距，提高信息密度：大屏上这些留白纯属浪费 */
+.es-main .container {
+  /* 顶部要让开 64px 的 app bar */
+  padding: 72px 20px 14px !important;
+  max-width: 97% !important;
+}
+.es-main h1 {
+  font-size: 2.6rem !important;
+  margin: 0 0 6px !important;
+}
+.es-main #message {
+  font-size: 1.5rem !important;
+  margin: 0 0 12px !important;
+}
+.es-main .content {
+  gap: 16px !important;
+}
 .es-table {
+  margin-top: 0 !important;
   min-width: 620px;
   background: var(--es-card, #212121) !important;
   border-radius: 14px;
