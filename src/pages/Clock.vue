@@ -17,16 +17,26 @@
     </v-app-bar>
 
     <v-main class="clock-main" @click="toggleImmersive">
-      <div class="stage">
+      <div ref="stageEl" class="stage">
         <div v-if="showDate" class="stage-date">{{ dateText }}</div>
-        <div class="stage-time" :style="timeStyle">{{ timeText }}</div>
+
+        <ClockAnalog
+          v-if="mode === 'analog'"
+          :now="now"
+          :size="analogSize"
+          :color="clockColor"
+          :show-seconds="showSeconds"
+          :show-tick-labels="showTickLabels"
+        />
+        <div v-else ref="timeEl" class="stage-time" :style="timeStyle">{{ timeText }}</div>
+
         <div class="stage-hint" :class="{ 'hint-hidden': immersive }">
           点一下隐藏顶栏，方便投屏
         </div>
       </div>
     </v-main>
 
-    <v-navigation-drawer v-model="drawer" location="right" temporary :width="320">
+    <v-navigation-drawer v-model="drawer" location="right" temporary :width="330">
       <div class="drawer-head">
         <span class="text-title-large">显示</span>
         <v-btn icon variant="text" size="small" aria-label="关闭" @click="drawer = false">
@@ -36,21 +46,22 @@
 
       <div class="drawer-body">
         <div class="field">
-          <div class="field-label">
-            <span>字号</span>
-            <span class="field-value">{{ fontSize }} px</span>
-          </div>
-          <v-slider
-            v-model="fontSize"
-            :min="60"
-            :max="320"
-            :step="10"
-            color="primary"
-            hide-details
-          />
+          <div class="field-label"><span>时钟样式</span></div>
+          <v-btn-toggle v-model="mode" mandatory color="primary" variant="outlined" divided>
+            <v-btn value="digital" class="flex-1">数字</v-btn>
+            <v-btn value="analog" class="flex-1">模拟</v-btn>
+          </v-btn-toggle>
         </div>
 
         <div class="field">
+          <div class="field-label">
+            <span>{{ mode === 'analog' ? '表盘大小' : '字号' }}</span>
+            <span class="field-value">{{ fontSize }} px</span>
+          </div>
+          <v-slider v-model="fontSize" :min="60" :max="320" :step="10" color="primary" hide-details />
+        </div>
+
+        <div v-if="mode === 'digital'" class="field">
           <div class="field-label"><span>字体</span></div>
           <v-select
             v-model="fontFamily"
@@ -63,48 +74,119 @@
           />
         </div>
 
-        <v-divider class="my-2" />
+        <div class="field">
+          <div class="field-label">
+            <span>颜色</span>
+            <span class="field-value">{{ colorLabel }}</span>
+          </div>
+          <div class="swatches">
+            <button
+              v-for="c in colors"
+              :key="c.value"
+              class="swatch"
+              :class="{ active: clockColor.toLowerCase() === c.value.toLowerCase() }"
+              :style="{ background: c.value }"
+              :title="c.name"
+              :aria-label="c.name"
+              @click="clockColor = c.value"
+            />
+          </div>
+          <v-color-input
+            v-model="clockColor"
+            mode="hex"
+            :modes="['hex']"
+            hide-canvas
+            hide-sliders
+            hide-inputs
+            :swatches="colorSwatches"
+            show-swatches
+            variant="outlined"
+            density="comfortable"
+            hide-details
+            label="自定义颜色"
+            class="mt-3"
+          />
+        </div>
 
-        <v-switch v-model="use24h" label="24 小时制" color="primary" hide-details class="mb-2" />
+        <v-divider class="my-3" />
+
+        <v-switch
+          v-if="mode === 'digital'"
+          v-model="use24h"
+          label="24 小时制"
+          color="primary"
+          hide-details
+          class="mb-2"
+        />
+        <v-switch
+          v-else
+          v-model="showTickLabels"
+          label="显示时间刻度"
+          color="primary"
+          hide-details
+          class="mb-2"
+        />
         <v-switch v-model="showSeconds" label="显示秒" color="primary" hide-details class="mb-2" />
-        <v-switch v-model="showDate" label="显示日期" color="primary" hide-details class="mb-4" />
-
-        <v-btn variant="tonal" block rounded="pill" @click="toggleFullscreen">
-          <v-icon :icon="mdiFullscreen" start />
-          全屏 / 还原
-        </v-btn>
+        <v-switch v-model="showDate" label="显示日期" color="primary" hide-details />
       </div>
     </v-navigation-drawer>
   </v-app>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDisplay } from 'vuetify'
+import ClockAnalog from '../components/ClockAnalog.vue'
 import { mdiArrowLeft, mdiClose, mdiFullscreen, mdiTuneVariant } from '../lib/icons.js'
 
 const STORAGE_KEY = 'clockSettings'
 
 const fonts = [
   { title: '系统默认', value: 'system-ui, "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif' },
+  { title: '数位管 DSEG', value: '"DSEG7", "Roboto Mono", monospace' },
   { title: '等宽数字', value: '"Roboto Mono", Consolas, "Courier New", monospace' },
   { title: '衬线', value: 'Georgia, "Songti SC", "SimSun", serif' },
   { title: '圆体', value: '"PingFang SC", "HarmonyOS Sans SC", sans-serif' }
 ]
 
+const colors = [
+  { name: '默认', value: '#90CAF9' },
+  { name: '白', value: '#FFFFFF' },
+  { name: '暖白', value: '#FFE9C7' },
+  { name: '绿', value: '#7BE38A' },
+  { name: '橙', value: '#FFB74D' },
+  { name: '红', value: '#FF6B6B' },
+  { name: '青', value: '#4DD0E1' },
+  { name: '紫', value: '#B39DDB' }
+]
+
+const colorSwatches = [
+  ['#90CAF9', '#FFFFFF', '#FFE9C7', '#7BE38A'],
+  ['#FFB74D', '#FF6B6B', '#4DD0E1', '#B39DDB']
+]
+
+const { smAndDown } = useDisplay()
+
 const drawer = ref(false)
 const immersive = ref(false)
+const mode = ref('digital')
 const fontSize = ref(180)
 const fontFamily = ref(fonts[0].value)
+const clockColor = ref(colors[0].value)
 const use24h = ref(true)
 const showSeconds = ref(true)
 const showDate = ref(true)
+const showTickLabels = ref(true)
+
+const stageEl = ref(null)
+const timeEl = ref(null)
+const scale = ref(1)
 
 const now = ref(new Date())
 let timer = null
 
 const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-
-function pad(n) { return n < 10 ? '0' + n : '' + n }
+const pad = (n) => (n < 10 ? '0' + n : '' + n)
 
 const timeText = computed(() => {
   const d = now.value
@@ -114,7 +196,7 @@ const timeText = computed(() => {
     suffix = h < 12 ? ' AM' : ' PM'
     h = h % 12 || 12
   }
-  const base = (use24h.value ? pad(h) : h) + ':' + pad(d.getMinutes())
+  const base = (use24h.value ? pad(h) : String(h)) + ':' + pad(d.getMinutes())
   return showSeconds.value ? base + ':' + pad(d.getSeconds()) + suffix : base + suffix
 })
 
@@ -123,38 +205,77 @@ const dateText = computed(() => {
   return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 ${weekdays[d.getDay()]}`
 })
 
+const colorLabel = computed(() => {
+  const hit = colors.find((c) => c.value.toLowerCase() === clockColor.value.toLowerCase())
+  return hit ? hit.name : clockColor.value
+})
+
+// 数字时钟：字号由滑块决定，超出容器时整体等比缩小，不换行也不裁切
 const timeStyle = computed(() => ({
-  // 手机上按视口宽度收一点，避免超宽换行
-  fontSize: `min(${fontSize.value}px, 15vw)`,
-  fontFamily: fontFamily.value
+  fontSize: (fontSize.value * scale.value) + 'px',
+  fontFamily: fontFamily.value,
+  color: clockColor.value
 }))
+
+// 模拟表盘：直径跟随同一滑块
+const analogSize = computed(() => Math.round(Math.min(fontSize.value * 2.4, 620)))
+
+function fit() {
+  if (mode.value !== 'digital') return
+  const stage = stageEl.value
+  const el = timeEl.value
+  if (!stage || !el) return
+  scale.value = 1
+  nextTick(() => {
+    const avail = stage.clientWidth - 32
+    const w = el.scrollWidth
+    scale.value = w > avail && w > 0 ? Math.max(0.2, avail / w) : 1
+  })
+}
+
+let ro = null
+function observe() {
+  if (!stageEl.value || typeof ResizeObserver === 'undefined') return
+  ro = new ResizeObserver(() => fit())
+  ro.observe(stageEl.value)
+}
 
 function loadSettings() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return
     const s = JSON.parse(raw)
+    if (s.mode === 'digital' || s.mode === 'analog') mode.value = s.mode
     if (typeof s.fontSize === 'number') fontSize.value = s.fontSize
     if (s.fontFamily) fontFamily.value = s.fontFamily
+    if (s.color) clockColor.value = s.color
     if (typeof s.use24h === 'boolean') use24h.value = s.use24h
     if (typeof s.showSeconds === 'boolean') showSeconds.value = s.showSeconds
     if (typeof s.showDate === 'boolean') showDate.value = s.showDate
+    if (typeof s.showTickLabels === 'boolean') showTickLabels.value = s.showTickLabels
   } catch (e) { /* 忽略损坏的设置 */ }
 }
 
 function saveSettings() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      mode: mode.value,
       fontSize: fontSize.value,
       fontFamily: fontFamily.value,
+      color: clockColor.value,
       use24h: use24h.value,
       showSeconds: showSeconds.value,
-      showDate: showDate.value
+      showDate: showDate.value,
+      showTickLabels: showTickLabels.value
     }))
-  } catch (e) { /* 无痕模式写不进去就算了 */ }
+  } catch (e) { /* 无痕模式写不进去 */ }
 }
 
-watch([fontSize, fontFamily, use24h, showSeconds, showDate], saveSettings)
+watch([mode, fontSize, fontFamily, clockColor, use24h, showSeconds, showDate, showTickLabels], () => {
+  saveSettings()
+  fit()
+})
+watch(timeText, () => fit())
 
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
@@ -170,13 +291,24 @@ function toggleImmersive() {
 
 onMounted(() => {
   loadSettings()
+  observe()
+  fit()
   timer = setInterval(() => { now.value = new Date() }, 1000)
 })
 
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  if (ro) ro.disconnect()
+})
 </script>
 
 <style>
+@font-face {
+  font-family: 'DSEG7';
+  src: url('../assets/fonts/DSEG7Classic-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
 html, body, #app { margin: 0; }
 .clock-app {
   background: rgb(var(--v-theme-background)) !important;
@@ -203,9 +335,10 @@ html, body, #app { margin: 0; }
   user-select: none;
 }
 .stage {
+  width: 100%;
   text-align: center;
   padding: 24px;
-  max-width: 100%;
+  overflow: hidden;
 }
 .stage-date {
   font-size: clamp(16px, 2.2vw, 24px);
@@ -214,13 +347,12 @@ html, body, #app { margin: 0; }
   margin-bottom: 12px;
 }
 .stage-time {
-  color: rgb(var(--v-theme-primary));
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: .01em;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  text-shadow: 0 2px 24px rgba(var(--v-theme-primary), .12);
+  white-space: nowrap;
+  transition: color .2s;
 }
 .stage-hint {
   margin-top: 28px;
@@ -228,21 +360,16 @@ html, body, #app { margin: 0; }
   color: rgba(var(--v-theme-on-surface), .38);
   transition: opacity .25s;
 }
-.hint-hidden {
-  opacity: 0;
-}
+.hint-hidden { opacity: 0; }
+
 .drawer-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 16px 8px 20px;
 }
-.drawer-body {
-  padding: 8px 20px 24px;
-}
-.field {
-  margin-bottom: 20px;
-}
+.drawer-body { padding: 8px 20px 24px; }
+.field { margin-bottom: 20px; }
 .field-label {
   display: flex;
   justify-content: space-between;
@@ -250,11 +377,32 @@ html, body, #app { margin: 0; }
   color: rgba(var(--v-theme-on-surface), .6);
   margin-bottom: 6px;
 }
-.field-value {
-  font-variant-numeric: tabular-nums;
+.field-value { font-variant-numeric: tabular-nums; }
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
 }
+.swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px rgba(var(--v-theme-on-surface), .18);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .16s;
+}
+.swatch:hover { transform: scale(1.1); }
+.swatch.active {
+  border-color: rgb(var(--v-theme-on-surface));
+  box-shadow: 0 0 0 3px rgba(var(--v-theme-primary), .3);
+}
+
 @media (max-width: 640px) {
-  .clock-main { min-height: calc(100vh - 64px); }
   .stage { padding: 16px; }
+  .drawer-body { padding: 8px 16px 24px; }
 }
 </style>

@@ -55,20 +55,22 @@
             </div>
 
             <div class="d-flex align-center ga-3 mt-4 flex-wrap">
-              <v-text-field
+              <v-color-input
                 v-model="primary"
-                label="自定义主色"
-                placeholder="#1976D2"
+                mode="hex"
+                :modes="['hex']"
+                hide-canvas
+                hide-sliders
+                hide-inputs
+                :swatches="swatchRows"
+                show-swatches
+                variant="outlined"
+                density="comfortable"
                 hide-details
+                label="自定义主色"
+                aria-label="自定义主色"
                 style="max-width: 220px"
                 @update:model-value="onCustomColor"
-              />
-              <input
-                class="native-color"
-                type="color"
-                :value="primary"
-                aria-label="取色器"
-                @input="onNativeColor"
               />
               <v-btn variant="text" @click="resetColor">恢复默认</v-btn>
             </div>
@@ -125,6 +127,13 @@ const theme = useTheme()
 const presets = PRESET_COLORS
 
 const saved = loadTheme()
+const swatchRows = PRESET_COLORS.reduce((rows, c, i) => {
+  const r = Math.floor(i / 4)
+  rows[r] = rows[r] || []
+  rows[r].push(c.value)
+  return rows
+}, [])
+
 const modes = [
   { value: 'system', label: '跟随系统' },
   { value: 'light', label: '浅色' },
@@ -162,13 +171,6 @@ function notify(text) {
 function pick(value) {
   primary.value = value
   saveTheme({ primary: value })
-  apply()
-}
-
-function onNativeColor(e) {
-  const v = e.target.value
-  primary.value = v
-  saveTheme({ primary: v })
   apply()
 }
 
@@ -254,14 +256,5 @@ setTimeout(() => {
 .swatch.active {
   border-color: rgb(var(--v-theme-on-surface));
   box-shadow: 0 0 0 3px rgba(var(--v-theme-primary), 0.24);
-}
-.native-color {
-  width: 56px;
-  height: 44px;
-  padding: 2px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.24);
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
 }
 </style>
