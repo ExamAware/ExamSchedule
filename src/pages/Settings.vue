@@ -105,7 +105,7 @@
           </v-card-text>
         </v-card>
 
-        <v-card>
+        <v-card v-if="isDev">
           <v-card-item>
             <v-card-title class="text-title-medium">预览</v-card-title>
           </v-card-item>
@@ -169,6 +169,8 @@ const modes = [
 ]
 const mode = ref(saved.mode || 'system')
 const primary = ref(saved.primary || '#1976D2')
+const { DEV: isDev } = import.meta.env
+
 const BOARD_KEY = 'examBoardSettings'
 const board = reactive({ offset: 0, room: '', zoom: 1 })
 
