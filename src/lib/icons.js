@@ -21,7 +21,9 @@ import {
   mdiAccountGroupOutline,
   mdiBookOpenPageVariantOutline,
   mdiScaleBalance,
-  mdiSourceBranch
+  mdiSourceBranch,
+  mdiFullscreen,
+  mdiTuneVariant
 } from '@mdi/js'
 
 export {
@@ -46,5 +48,7 @@ export {
   mdiAccountGroupOutline,
   mdiBookOpenPageVariantOutline,
   mdiScaleBalance,
-  mdiSourceBranch
+  mdiSourceBranch,
+  mdiFullscreen,
+  mdiTuneVariant
 }
