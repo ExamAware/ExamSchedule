@@ -47,7 +47,7 @@
         </div>
 
         <div class="right-column">
-          <table>
+          <v-table class="es-table">
             <thead>
               <tr>
                 <th>时间</th>
@@ -74,7 +74,7 @@
                 </template>
               </template>
             </tbody>
-          </table>
+          </v-table>
         </div>
       </div>
     </div>
@@ -116,7 +116,7 @@
 
     <!-- 显示设置 -->
     <v-dialog v-model="settingsOpen" max-width="440">
-      <v-card>
+      <v-card class="es-dialog">
         <v-card-item>
           <v-card-title class="text-title-large">显示设置</v-card-title>
         </v-card-item>
@@ -150,7 +150,7 @@
 
     <!-- 提醒 -->
     <v-dialog v-model="reminderOpen" max-width="720" scrollable>
-      <v-card>
+      <v-card class="es-dialog">
         <v-card-item>
           <v-card-title class="text-title-large">提醒</v-card-title>
           <v-card-subtitle class="pt-1">
@@ -467,6 +467,80 @@ html, body { margin: 0; padding: 0; }
 .es-app {
   background: #121212 !important;
 }
+
+/* ——— 让 Vuetify 组件沿用原来那套配色 ——— */
+
+/* 顶栏：底色与页面一致，图标按钮用原按钮组的深灰 */
+.es-bar :deep(.v-btn) {
+  color: #E6E1E5;
+}
+.es-bar :deep(.v-btn:hover) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 弹窗：对应原来的 .settings-panel */
+.es-dialog {
+  background: #212121 !important;
+  border-radius: 20px !important;
+  color: #E6E1E5;
+}
+.es-dialog .v-card-title,
+.es-dialog .v-card-subtitle,
+.es-dialog .v-card-text {
+  color: #E6E1E5;
+}
+.es-dialog .v-card-subtitle {
+  color: #B9B4BD;
+}
+
+/* 输入框：原设置面板里是 #404040 的圆角控件 */
+.es-dialog :deep(.v-field) {
+  background: #404040;
+  border-radius: 12px;
+  color: #E6E1E5;
+  box-shadow: none;
+}
+.es-dialog :deep(.v-field__outline) {
+  display: none;
+}
+.es-dialog :deep(.v-field__input),
+.es-dialog :deep(.v-label),
+.es-dialog :deep(.v-select__selection) {
+  color: #E6E1E5;
+  opacity: 1;
+}
+.es-dialog :deep(.v-field__input::placeholder) {
+  color: #9E9A9F;
+}
+.es-dialog :deep(.v-messages) {
+  color: #9E9A9F;
+}
+
+/* 按钮：原来的 #404040 pill */
+.es-dialog :deep(.v-btn) {
+  border-radius: 20px;
+  text-transform: none;
+}
+.es-dialog :deep(.v-btn--variant-flat) {
+  background: #404040;
+  color: #E6E1E5;
+}
+.es-dialog :deep(.v-btn--variant-flat.bg-primary) {
+  background: #6750A4 !important;
+  color: #FFFFFF !important;
+}
+.es-dialog :deep(.v-btn--variant-tonal) {
+  background: #404040;
+  color: #E6E1E5;
+}
+.es-dialog :deep(.v-btn--variant-text) {
+  color: #D0BCFF;
+}
+
+/* 开关与滑块用 MD3 主色 */
+.es-dialog :deep(.v-switch .v-switch__track) {
+  opacity: 1;
+}
 .es-main {
   padding: 0 !important;
 }
@@ -478,11 +552,29 @@ html, body { margin: 0; padding: 0; }
   flex: 1 1 auto;
 }
 
-/* 表格行距稍微收紧一点，其余保持主题原样 */
-.es-main .right-column table td,
-.es-main .right-column table th {
-  padding-top: 1px;
-  padding-bottom: 1px;
+/* 表格：结构与组件换成 v-table，视觉照搬 ealg 里的 table */
+.es-table {
+  background: #212121 !important;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.es-table :deep(th) {
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: #E6E1E5;
+  text-align: center;
+  padding: 10px 6px;
+  border-bottom: 1px solid #555555;
+}
+.es-table :deep(td) {
+  font-size: 1.8rem;
+  text-align: center;
+  padding: 3px;
+  border-bottom: 1px solid #555555;
+  color: #E6E1E5;
+}
+.es-table :deep(tbody tr:hover) {
+  background: rgba(255, 255, 255, 0.04);
 }
 .es-date-cell {
   white-space: nowrap;

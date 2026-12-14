@@ -49,9 +49,14 @@ export async function loadConfig(search, baseUrl) {
     if (local) return { data: JSON.parse(local), source: 'local' }
   } catch (e) { /* 本地配置坏了就当没有 */ }
 
-  const res = await fetch(new URL('exam_config.json', base), { cache: 'no-store' })
-  if (!res.ok) throw new Error('获取考试数据失败')
-  return { data: await res.json(), source: 'file' }
+  // 页面可能部署在 exam/ 或 exam-next/，两种层级都试一下
+  for (const candidate of ['exam_config.json', '../exam/exam_config.json']) {
+    try {
+      const res = await fetch(new URL(candidate, base), { cache: 'no-store' })
+      if (res.ok) return { data: await res.json(), source: 'file' }
+    } catch (e) { /* 换下一个 */ }
+  }
+  throw new Error('获取考试数据失败')
 }
 
 /* 试卷张数按场次分开存：{ "科目|开始时间": { paperCount, sheetCount } } */
