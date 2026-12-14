@@ -321,6 +321,10 @@ function siteIsDark() {
 }
 
 function applyTheme() {
+  const dark = siteIsDark()
+  document.documentElement.classList.toggle('theme-dark', dark)
+  document.documentElement.classList.toggle('theme-light', !dark)
+
   const id = 'es-theme-link'
   let link = document.getElementById(id)
   if (!link) {
@@ -330,7 +334,7 @@ function applyTheme() {
     document.head.appendChild(link)
   }
   const prefix = window.location.pathname.includes('/exam-next') ? '../exam/' : './'
-  const url = `${prefix}Styles/ealg/${siteIsDark() ? 'dark' : 'light'}.css`
+  const url = `${prefix}Styles/ealg/${dark ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
   document.documentElement.style.zoom = settings.zoom
 }
@@ -451,6 +455,7 @@ onMounted(async () => {
   }, 1000)
 
   document.addEventListener('visibilitychange', onVisible)
+
 })
 
 watch(clock, () => loadPaper())
@@ -467,7 +472,7 @@ onBeforeUnmount(() => {
 html, body { margin: 0; padding: 0; }
 
 /* ealg 主题表里 .container 是给旧按钮组留白的，这里腾出 app bar 的高度 */
-.es-app.theme-dark {
+html.theme-dark {
   --es-bg: #121212;
   --es-card: #212121;
   --es-card-2: #404040;
@@ -477,7 +482,7 @@ html, body { margin: 0; padding: 0; }
   --es-accent: #D0BCFF;
   --es-accent-solid: #6750A4;
 }
-.es-app.theme-light {
+html.theme-light {
   --es-bg: #FAF9FC;
   --es-card: #FFFFFF;
   --es-card-2: #EFEDF2;
@@ -488,8 +493,8 @@ html, body { margin: 0; padding: 0; }
   --es-accent-solid: #6750A4;
 }
 .es-app {
-  background: var(--es-bg) !important;
-  color: var(--es-text);
+  background: var(--es-bg, #121212) !important;
+  color: var(--es-text, #E6E1E5);
 }
 .es-bar {
   background: var(--es-bg) !important;
@@ -498,7 +503,7 @@ html, body { margin: 0; padding: 0; }
 /* 左列两张卡：底色与圆角沿用原来 .clock-section / .info-section 的观感 */
 .es-clock-card,
 .es-info-card {
-  background: var(--es-card) !important;
+  background: var(--es-card, #212121) !important;
   border-radius: 20px !important;
   padding: 24px;
 }
@@ -540,7 +545,7 @@ html, body { margin: 0; padding: 0; }
 
 /* 弹窗：对应原来的 .settings-panel */
 .es-dialog {
-  background: var(--es-card) !important;
+  background: var(--es-card, #212121) !important;
   border-radius: 20px !important;
   color: var(--es-text);
 }
@@ -614,7 +619,7 @@ html, body { margin: 0; padding: 0; }
 
 /* 表格：结构与组件换成 v-table，视觉照搬 ealg 里的 table */
 .es-table {
-  background: var(--es-card) !important;
+  background: var(--es-card, #212121) !important;
   border-radius: 14px;
   overflow: hidden;
 }
