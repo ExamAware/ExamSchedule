@@ -50,6 +50,12 @@
 
 看板的配置加载优先级为 `?config=` / `?configUrl=` → `localExamConfig` → `exam_config.json`。
 
+仓库里有一份示例配置 `examples/exam_config.sample.json`，可以直接导入编辑器，或临时给看板用：
+
+```
+exam/?configUrl=../examples/exam_config.sample.json
+```
+
 ### 开发
 
 整站用 Vue 3 + Vuetify 4 编写。`editor/` 放页面模板，`src/` 放组件与逻辑，构建后由脚本分发到各页面目录。
@@ -87,17 +93,31 @@ GitHub Actions 流程（推送到 `vuetify` 分支触发，构建后发布到 Pa
 
 ## 软件截图
 
-### 主界面
+### 首页
 
-![es](./assets/main.png)
+![首页](./assets/main.png)
 
-#### 考试展板界面
+### 考试看板
 
-![exam](./assets/exam.png)
+![考试看板](./assets/exam.png)
 
-#### 电子钟表界面
+### 电子钟表
 
-![time](./assets/time.png)
+数字与模拟两种表盘，字号、字体、颜色都可调。
+
+![电子钟表](./assets/time.png)
+
+### 配置编辑器
+
+![配置编辑器](./assets/edit.png)
+
+### 外观设置
+
+![外观设置](./assets/settings.png)
+
+### 关于
+
+![关于](./assets/about.png)
 
 
 ## 如何部署？
