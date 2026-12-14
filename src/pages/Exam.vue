@@ -1,14 +1,11 @@
 <template>
-  <v-app class="es-app">
-    <v-app-bar flat color="#121212" height="64" class="es-bar">
+  <v-app class="es-app" :class="isDark ? 'theme-dark' : 'theme-light'">
+    <v-app-bar flat height="64" class="es-bar">
       <v-btn icon variant="text" aria-label="返回首页" @click="goHome">
         <v-icon :icon="mdiArrowLeft" />
       </v-btn>
       <div class="es-bar-spacer" />
 
-      <v-btn icon variant="text" aria-label="编辑配置" @click="openEditor">
-        <v-icon :icon="mdiPencilOutline" />
-      </v-btn>
       <v-btn icon variant="text" aria-label="全屏" @click="toggleFullscreen">
         <v-icon :icon="mdiFullscreen" />
       </v-btn>
@@ -137,7 +134,6 @@
           </div>
           <v-slider v-model="settings.zoom" :min="0.6" :max="1.6" :step="0.05" color="primary" hide-details class="mb-4" />
 
-          <v-switch v-model="settings.dark" label="深色显示" color="primary" hide-details class="mb-2" />
           <v-switch v-model="settings.autoToggle" label="考试期间自动显示试卷信息" color="primary" hide-details />
         </v-card-text>
         <v-card-actions class="px-4 pb-4">
@@ -233,11 +229,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { loadConfig, computeState, groupByDate, loadPaperInfo, savePaperInfo } from '../lib/examData.js'
+import { resolveThemeOptions } from '../lib/siteTheme.js'
 import { buildTriggers, dueTriggers, normalizeReminders, CONDITIONS } from '../lib/reminders.js'
 import { loadManifest, audioNames, preload, playAudio, stopAudio as stopAudioPlay } from '../lib/audio.js'
 import {
   mdiArrowLeft, mdiFullscreen, mdiBellOutline, mdiTuneVariant,
-  mdiPlus, mdiMinus, mdiClose, mdiPencilOutline
+  mdiPlus, mdiMinus, mdiClose
 } from '../lib/icons.js'
 
 const SETTINGS_KEY = 'examBoardSettings'
@@ -246,7 +243,7 @@ const REMINDER_KEY = 'examBoardReminders'
 const conditionOptions = CONDITIONS
 
 const config = reactive({ examName: '', message: '', examInfos: [], examReminders: [] })
-const settings = reactive({ offset: 0, room: '', zoom: 1, dark: true, autoToggle: false })
+const settings = reactive({ offset: 0, room: '', zoom: 1, autoToggle: false })
 const paper = reactive({ paperCount: 0, sheetCount: 0 })
 
 const now = ref(new Date())
@@ -266,6 +263,8 @@ const clockText = computed(() => clock.value.toLocaleTimeString('zh-CN', { hour1
 const state = computed(() => computeState(config.examInfos, clock.value))
 const groups = computed(() => groupByDate(config.examInfos, clock.value))
 const roomText = computed(() => settings.room || '')
+// 亮暗完全由站点外观设置决定
+const isDark = computed(() => resolveThemeOptions(window.location.search).dark)
 
 function hhmm(d) {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
@@ -278,7 +277,6 @@ function toast(text, color = 'primary') {
 }
 
 function goHome() { window.location.href = '../' }
-function openEditor() { window.location.href = '../edit/' }
 
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
@@ -317,7 +315,11 @@ function persistPaper() {
   savePaperInfo(all)
 }
 
-/* 主题：沿用 ealg 这套 MD3 样式表 */
+/* 主题：沿用 ealg 这套 MD3 样式表，亮暗跟随站点外观设置 */
+function siteIsDark() {
+  return resolveThemeOptions(window.location.search).dark
+}
+
 function applyTheme() {
   const id = 'es-theme-link'
   let link = document.getElementById(id)
@@ -327,7 +329,7 @@ function applyTheme() {
     link.rel = 'stylesheet'
     document.head.appendChild(link)
   }
-  const url = `../exam/Styles/ealg/${settings.dark ? 'dark' : 'light'}.css`
+  const url = `../exam/Styles/ealg/${siteIsDark() ? 'dark' : 'light'}.css`
   if (link.getAttribute('href') !== url) link.setAttribute('href', url)
   document.documentElement.style.zoom = settings.zoom
 }
@@ -451,7 +453,7 @@ onMounted(async () => {
 })
 
 watch(clock, () => loadPaper())
-watch(() => [settings.dark, settings.zoom], applyTheme)
+watch(() => settings.zoom, applyTheme)
 
 onBeforeUnmount(() => {
   clearInterval(timer)
@@ -464,14 +466,38 @@ onBeforeUnmount(() => {
 html, body { margin: 0; padding: 0; }
 
 /* ealg 主题表里 .container 是给旧按钮组留白的，这里腾出 app bar 的高度 */
+.es-app.theme-dark {
+  --es-bg: #121212;
+  --es-card: #212121;
+  --es-card-2: #404040;
+  --es-text: #E6E1E5;
+  --es-text-dim: #B9B4BD;
+  --es-line: #555555;
+  --es-accent: #D0BCFF;
+  --es-accent-solid: #6750A4;
+}
+.es-app.theme-light {
+  --es-bg: #FAF9FC;
+  --es-card: #FFFFFF;
+  --es-card-2: #EFEDF2;
+  --es-text: #1C1B1F;
+  --es-text-dim: #5A5560;
+  --es-line: #D6D2DC;
+  --es-accent: #6750A4;
+  --es-accent-solid: #6750A4;
+}
 .es-app {
-  background: #121212 !important;
+  background: var(--es-bg) !important;
+  color: var(--es-text);
+}
+.es-bar {
+  background: var(--es-bg) !important;
 }
 
 /* 左列两张卡：底色与圆角沿用原来 .clock-section / .info-section 的观感 */
 .es-clock-card,
 .es-info-card {
-  background: #212121 !important;
+  background: var(--es-card) !important;
   border-radius: 20px !important;
   padding: 24px;
 }
@@ -494,9 +520,9 @@ html, body { margin: 0; padding: 0; }
 
 /* 试卷面板仍是右下浮动，换成卡片后补齐外形 */
 .paper-count-container {
-  background: #404040 !important;
+  background: var(--es-card-2) !important;
   border-radius: 20px !important;
-  border: 2px solid #555555;
+  border: 2px solid var(--es-line);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
   padding: 20px 24px !important;
 }
@@ -505,7 +531,7 @@ html, body { margin: 0; padding: 0; }
 
 /* 顶栏：底色与页面一致，图标按钮用原按钮组的深灰 */
 .es-bar :deep(.v-btn) {
-  color: #E6E1E5;
+  color: var(--es-text);
 }
 .es-bar :deep(.v-btn:hover) {
   background: rgba(255, 255, 255, 0.08);
@@ -513,24 +539,24 @@ html, body { margin: 0; padding: 0; }
 
 /* 弹窗：对应原来的 .settings-panel */
 .es-dialog {
-  background: #212121 !important;
+  background: var(--es-card) !important;
   border-radius: 20px !important;
-  color: #E6E1E5;
+  color: var(--es-text);
 }
 .es-dialog .v-card-title,
 .es-dialog .v-card-subtitle,
 .es-dialog .v-card-text {
-  color: #E6E1E5;
+  color: var(--es-text);
 }
 .es-dialog .v-card-subtitle {
-  color: #B9B4BD;
+  color: var(--es-text-dim);
 }
 
 /* 输入框：原设置面板里是 #404040 的圆角控件 */
 .es-dialog :deep(.v-field) {
-  background: #404040;
+  background: var(--es-card-2);
   border-radius: 12px;
-  color: #E6E1E5;
+  color: var(--es-text);
   box-shadow: none;
 }
 .es-dialog :deep(.v-field__outline) {
@@ -539,7 +565,7 @@ html, body { margin: 0; padding: 0; }
 .es-dialog :deep(.v-field__input),
 .es-dialog :deep(.v-label),
 .es-dialog :deep(.v-select__selection) {
-  color: #E6E1E5;
+  color: var(--es-text);
   opacity: 1;
 }
 .es-dialog :deep(.v-field__input::placeholder) {
@@ -555,19 +581,19 @@ html, body { margin: 0; padding: 0; }
   text-transform: none;
 }
 .es-dialog :deep(.v-btn--variant-flat) {
-  background: #404040;
-  color: #E6E1E5;
+  background: var(--es-card-2);
+  color: var(--es-text);
 }
 .es-dialog :deep(.v-btn--variant-flat.bg-primary) {
-  background: #6750A4 !important;
+  background: var(--es-accent-solid) !important;
   color: #FFFFFF !important;
 }
 .es-dialog :deep(.v-btn--variant-tonal) {
-  background: #404040;
-  color: #E6E1E5;
+  background: var(--es-card-2);
+  color: var(--es-text);
 }
 .es-dialog :deep(.v-btn--variant-text) {
-  color: #D0BCFF;
+  color: var(--es-accent);
 }
 
 /* 开关与滑块用 MD3 主色 */
@@ -587,14 +613,14 @@ html, body { margin: 0; padding: 0; }
 
 /* 表格：结构与组件换成 v-table，视觉照搬 ealg 里的 table */
 .es-table {
-  background: #212121 !important;
+  background: var(--es-card) !important;
   border-radius: 14px;
   overflow: hidden;
 }
 .es-table :deep(th) {
   font-size: 1.6rem;
   font-weight: 400;
-  color: #E6E1E5;
+  color: var(--es-text);
   text-align: center;
   height: 40px !important;
   padding: 0 6px !important;
@@ -605,8 +631,8 @@ html, body { margin: 0; padding: 0; }
   text-align: center;
   height: 34px !important;
   padding: 0 6px !important;
-  border-bottom: 1px solid #555555;
-  color: #E6E1E5;
+  border-bottom: 1px solid var(--es-line);
+  color: var(--es-text);
 }
 /* v-table 自身给单元格写死了高度，这里一并覆盖 */
 .es-table :deep(.v-table__wrapper > table > tbody > tr > td) {
