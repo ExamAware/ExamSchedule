@@ -39,3 +39,16 @@ const errorSystem = {
         if (container) container.style.display = 'none';
     }
 };
+
+/* 分享链接用的配置解码：?config=<base64url(UTF-8 JSON)>
+ * 与 edit/edit.js 的编码保持对称。 */
+function decodeShareConfig(encoded) {
+    if (!encoded) return null;
+    var s = String(encoded).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var json = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(json);
+}

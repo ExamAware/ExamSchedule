@@ -26,6 +26,60 @@
 
 配置完成后点击保存按钮，设置将会保存到浏览器的Cookie中，并立即生效。
 
+## 配置编辑器
+
+首页点「配置编辑器」，或直接打开 `edit/`。
+
+### 触屏优先
+
+编辑时最常用的是平板和一体机，所以界面按触屏尺寸做：
+
+- 所有输入框高 48px，字号 16px（避免 iOS 聚焦时缩放页面）
+- 每场考试是一张卡片，手机上单列、平板上两列，不会出现横向滚动的表格
+- 手机底部固定「添加 / 保存到本机」，不用滚到页脚
+- 时间字段右侧的日历按钮调出系统日期时间选择器，也可以直接手写
+- 批量粘贴、分享链接的弹窗在手机上以全屏方式打开
+
+### 功能
+
+- 表格录入：增删、上下移动、按开始时间排序
+- 批量粘贴：从 Excel 整列复制，Tab 或逗号分隔，`科目 开始 结束 [提醒分钟]`
+- 宽松时间解析：`2026-06-07 08:30`、`2026/6/7 8:30`、`2026年6月7日 8点30分`、`6月7日 8:30`、`下午2:30`；只写 `8:30` 时沿用上一行的日期
+- 实时校验：时间非法、结束早于开始、科目为空都会红字提示并定位
+- 三种出口：保存到本机（`localStorage.localExamConfig`）、导出 `exam_config.json`、生成 `?config=` 分享链接
+
+看板的配置加载优先级为 `?config=` / `?configUrl=` → `localExamConfig` → `exam_config.json`。
+
+### 开发
+
+整站用 Vue 3 + Vuetify 4 编写，源码在 `editor/`，构建后由脚本分发到各页面目录。
+
+```bash
+npm install
+npm run dev     # 本地开发，默认 http://localhost:5173
+npm run build   # 构建并分发到 index.html / about / time / edit
+```
+
+页面映射：
+
+| 源文件 | 产物 |
+| --- | --- |
+| `editor/home.html` | `index.html` |
+| `editor/about.html` | `about/index.html` |
+| `editor/time.html` | `time/index.html` |
+| `editor/edit.html` | `edit/index.html` |
+| `editor/settings.html` | `settings/index.html` |
+
+公共资源输出到根目录 `bundle/`，各页面的 HTML 由 `scripts/deploy.mjs` 改写相对路径。改完必须重新 `npm run build` 并提交产物，GitHub Pages 才能拿到新版。
+
+### 外观设置
+
+首页右上角「外观」进入 `settings/`，可以切换亮暗模式、挑主色或自定义取色。设置存在 `localStorage.siteTheme`，作用于首页、关于、时钟、配置编辑器；`exam/` 看板有自己的四套主题，不跟这里走。
+
+颜色在 `editor/src/lib/siteTheme.js` 里解析，Vuetify 实例创建时套用，深色模式下主色会自动提亮。
+
+`?theme=dark` 或 `?theme=light` 可以强制指定主题，省略时跟随系统。
+
 ## 软件截图
 
 ### 主界面

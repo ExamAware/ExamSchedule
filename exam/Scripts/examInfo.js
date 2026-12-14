@@ -47,6 +47,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function fetchData() {
+        // 分享链接：?config=<base64url(UTF-8 JSON)>，与配置编辑器同一套编码
+        const shareConfig = getQueryParam('config');
+        if (shareConfig) {
+            try {
+                const data = decodeShareConfig(shareConfig);
+                if (!data || !Array.isArray(data.examInfos)) {
+                    throw new Error('链接里的配置缺少 examInfos');
+                }
+                window.examConfigData = data;
+                if (data.examReminders && Array.isArray(data.examReminders)) {
+                    setCookie("examReminders", encodeURIComponent(JSON.stringify(data.examReminders)), 365);
+                }
+                displayExamInfo(data);
+                updateCurrentTime();
+                updateExamInfo(data);
+                setInterval(() => updateCurrentTime(), 1000);
+                setInterval(() => updateExamInfo(data), 1000);
+                return Promise.resolve();
+            } catch (error) {
+                errorSystem.show('链接里的配置解析失败，已回退到本地配置: ' + error.message);
+            }
+        }
+
         // 新增：支持通过url参数指定配置文件
         const configUrl = getQueryParam('configUrl');
         if (configUrl) {
@@ -114,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function displayExamInfo(data) {
         try {
             const examNameText = data.examName;
-            const roomText = roomElem.textContent;
+            const roomText = (data.room && String(data.room).trim()) ? String(data.room).trim() : roomElem.textContent;
             examNameElem.innerHTML = `${examNameText} <span id="room">${roomText}</span>`;
             messageElem.textContent = data.message;
         } catch (e) {
