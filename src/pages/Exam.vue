@@ -220,9 +220,19 @@
       </v-card>
     </v-dialog>
 
-    <v-snackbar v-model="snack.show" :color="snack.color" location="bottom" :timeout="2600">
-      {{ snack.text }}
-    </v-snackbar>
+    <div class="es-alert-host">
+      <v-alert
+        v-model="alert.show"
+        :timeout="4000"
+        timer="bottom"
+        :title="alert.title"
+        :text="alert.text"
+        :type="alert.type"
+        variant="flat"
+        closable
+        class="es-alert"
+      />
+    </div>
   </v-app>
 </template>
 
@@ -252,7 +262,7 @@ const reminderOpen = ref(false)
 const reminderEnabled = ref(true)
 const reminders = ref([])
 const audioList = ref([])
-const snack = reactive({ show: false, text: '', color: 'primary' })
+const alert = reactive({ show: false, type: 'info', title: '提示', text: '' })
 
 let timer = null
 let fired = new Set()
@@ -270,10 +280,14 @@ function hhmm(d) {
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
 }
 
-function toast(text, color = 'primary') {
-  snack.text = text
-  snack.color = color
-  snack.show = true
+const ALERT_TITLE = { info: '提示', success: '已完成', warning: '注意', error: '出错了' }
+
+function toast(text, kind = 'info') {
+  const type = ['info', 'success', 'warning', 'error'].includes(kind) ? kind : 'info'
+  alert.type = type
+  alert.title = ALERT_TITLE[type]
+  alert.text = text
+  alert.show = true
 }
 
 function goHome() { window.location.href = '../' }
@@ -476,6 +490,20 @@ onBeforeUnmount(() => {
 
 <style>
 html, body { margin: 0; padding: 0; }
+
+/* 提示浮层：位于右上，层级高于弹窗 */
+.es-alert-host {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 3000;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.es-alert {
+  pointer-events: auto;
+  border-radius: 12px !important;
+}
 
 /* ealg 主题表里 .container 是给旧按钮组留白的，这里腾出 app bar 的高度 */
 html.theme-dark {
