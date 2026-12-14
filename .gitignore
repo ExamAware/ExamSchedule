@@ -30,3 +30,13 @@ rp_*/
 qp_*/
 prp*/
 pk*/
+
+# 构建产物：由 npm run build 生成，不入库
+/bundle/
+/index.html
+/about/index.html
+/time/index.html
+/edit/
+/settings/index.html
+/build/
+/dist/

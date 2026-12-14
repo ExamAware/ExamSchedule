@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/deploy.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "stage": "node scripts/stage.mjs"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",

@@ -57,8 +57,13 @@
 ```bash
 npm install
 npm run dev     # 本地开发，默认 http://localhost:5173
-npm run build   # 构建并分发到 index.html / about / time / edit
+npm run build   # 构建并分发到 index.html / about / time / edit / settings
+npm run stage   # 把可部署文件收拢到 dist/
 ```
+
+构建产物（`bundle/`、各页面的 `index.html`、`edit/`）不入库，由 `npm run build` 生成。
+需要发布时用 `npm run stage` 收集到 `dist/`，或直接走 `.github/workflows/deploy.yml` 的
+GitHub Actions 流程（推送到 `vuetify` 分支触发，构建后发布到 Pages）。
 
 页面映射：
 
@@ -70,7 +75,7 @@ npm run build   # 构建并分发到 index.html / about / time / edit
 | `editor/edit.html` | `edit/index.html` |
 | `editor/settings.html` | `settings/index.html` |
 
-公共资源输出到根目录 `bundle/`，各页面的 HTML 由 `scripts/deploy.mjs` 改写相对路径。改完必须重新 `npm run build` 并提交产物，GitHub Pages 才能拿到新版。
+公共资源输出到根目录 `bundle/`，各页面的 HTML 由 `scripts/deploy.mjs` 改写相对路径。源码入库、产物不入库。改完执行 `npm run build` 本地预览，发布交给 CI 或 `npm run stage`。
 
 ### 外观设置
 
