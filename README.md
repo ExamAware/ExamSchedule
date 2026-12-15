@@ -122,13 +122,13 @@ GitHub Actions 流程（推送到 `vuetify` 分支触发，构建后发布到 Pa
 
 ## 如何部署？
 
- 您可以点击查看 [部署教程](https://docs.examaware.tech/app/web/web-deploy.html)了解详细的部署教程。
+把构建产物（或用 `npm run stage` 收拢出来的 `dist/`）放到任意静态托管即可。
 
 ## 开发说明
 
-- 正在 [`main`](https://github.com/ExamAware/ExamSchedule/commits/master) 分支上提供稳定版本。
-- 正在 [`dev`](https://github.com/ExamAware/ExamSchedule/commits/dev) 分支上进行开发。
+- `main` 分支提供稳定版本。
+- `dev` 分支上进行开发。
 
 ## 贡献
 
-欢迎提交[Issue](https://github.com/ExamAware/ExamSchedule/issues)和[Pull Request](https://github.com/ExamAware/ExamSchedule/pulls)来贡献代码。
+欢迎提交 Issue 和 Pull Request 来贡献代码。

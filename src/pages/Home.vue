@@ -22,15 +22,6 @@
         <v-icon :icon="mdiInformationOutline" start />
         <template v-if="!smAndDown">关于</template>
       </v-btn>
-      <v-btn
-        icon
-        variant="text"
-        href="https://github.com/ExamAware/ExamSchedule"
-        target="_blank"
-        aria-label="GitHub 仓库"
-      >
-        <v-icon :icon="mdiGithub" />
-      </v-btn>
     </v-app-bar>
 
     <v-main class="home-main">
@@ -56,7 +47,7 @@
 
 
 
-    <div class="copyright">&copy; 2024-2026 ExamAware开发团队 版权所有</div>
+    <div class="copyright">&copy; 2024-2026 ExamSchedule</div>
 
     <v-dialog v-model="announceOpen" max-width="560" scrollable>
       <v-card>
@@ -76,7 +67,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
-import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiCogOutline, mdiInformationOutline, mdiGithub } from '../lib/icons.js'
+import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiCogOutline, mdiInformationOutline } from '../lib/icons.js'
 
 const { smAndDown } = useDisplay()
 

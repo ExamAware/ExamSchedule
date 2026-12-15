@@ -17,30 +17,6 @@
           <p class="hero-desc">
             面向教室大屏的考试信息展示工具。
           </p>
-          <div class="hero-actions">
-            <v-btn
-              variant="flat"
-              color="primary"
-              size="large"
-              rounded="pill"
-              href="https://github.com/ExamAware/ExamSchedule"
-              target="_blank"
-            >
-              <v-icon :icon="mdiGithub" start />
-              GitHub 仓库
-            </v-btn>
-            <v-btn
-              variant="outlined"
-              size="large"
-              rounded="pill"
-              href="https://docs.examaware.tech/app/web/web-deploy.html"
-              target="_blank"
-            >
-              <v-icon :icon="mdiBookOpenPageVariantOutline" start />
-              部署文档
-              <v-icon :icon="mdiOpenInNew" end size="16" />
-            </v-btn>
-          </div>
         </section>
 
         <!-- 功能 -->
@@ -73,25 +49,6 @@
           </v-card-text>
         </v-card>
 
-        <!-- 参与 -->
-        <h2 class="group-title">参与</h2>
-        <v-row dense>
-          <v-col v-for="c in contacts" :key="c.label" cols="12" sm="4">
-            <v-card variant="flat" class="contact-card" :href="c.href" target="_blank" ripple>
-              <v-card-text class="d-flex align-center ga-3">
-                <v-icon :icon="c.icon" size="24" color="primary" />
-                <div>
-                  <div class="contact-label">{{ c.label }}</div>
-                  <div class="contact-value">{{ c.value }}</div>
-                </div>
-              </v-card-text>
-            </v-card>
-          </v-col>
-        </v-row>
-        <p class="hint">
-          欢迎 Issue 和 Pull Request。
-        </p>
-
         <!-- 许可证 -->
         <h2 class="group-title">许可证</h2>
         <v-expansion-panels variant="accordion" flat>
@@ -106,7 +63,7 @@
           </v-expansion-panel>
         </v-expansion-panels>
 
-        <p class="footer">&copy; 2024-2025 ExamAware 开发团队</p>
+        <p class="footer">&copy; 2024-2026 ExamSchedule</p>
       </v-container>
     </v-main>
   </v-app>
@@ -115,9 +72,8 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import {
-  mdiArrowLeft, mdiGithub, mdiBookOpenPageVariantOutline, mdiOpenInNew,
-  mdiViewDashboardOutline, mdiBullhornOutline, mdiPencilOutline, mdiCellphoneLink,
-  mdiAccountGroupOutline, mdiScaleBalance, mdiInformationOutline
+  mdiArrowLeft, mdiViewDashboardOutline, mdiBullhornOutline,
+  mdiPencilOutline, mdiCellphoneLink, mdiScaleBalance
 } from '../lib/icons.js'
 
 const license = ref('正在加载许可证内容…')
@@ -146,27 +102,6 @@ const features = [
     title: '触屏优化和手机体验',
     desc: '针对触控设备有所优化',
     points: ['窄屏单列卡片', '更好的日期时间选择']
-  }
-]
-
-const contacts = [
-  {
-    icon: mdiAccountGroupOutline,
-    label: '用户交流群',
-    value: '901670561',
-    href: 'https://github.com/ExamAware/ExamSchedule'
-  },
-  {
-    icon: mdiInformationOutline,
-    label: '问题反馈',
-    value: 'GitHub Issues',
-    href: 'https://github.com/ExamAware/ExamSchedule/issues'
-  },
-  {
-    icon: mdiBookOpenPageVariantOutline,
-    label: '文档',
-    value: 'docs.examaware.tech',
-    href: 'https://docs.examaware.tech/app/web/web-deploy.html'
   }
 ]
 
