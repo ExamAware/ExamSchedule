@@ -128,7 +128,8 @@ GitHub Actions 流程（推送到 `vuetify` 分支触发，构建后发布到 Pa
 
 - `main` 分支提供稳定版本。
 - `dev` 分支上进行开发。
+- 仓库地址：[github.com/MKStoler1024/ExamSchedule](https://github.com/MKStoler1024/ExamSchedule)
 
 ## 贡献
 
-欢迎提交 Issue 和 Pull Request 来贡献代码。
+欢迎提交 [Issue](https://github.com/MKStoler1024/ExamSchedule/issues) 和 [Pull Request](https://github.com/MKStoler1024/ExamSchedule/pulls) 来贡献代码。

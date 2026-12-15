@@ -17,6 +17,19 @@
           <p class="hero-desc">
             面向教室大屏的考试信息展示工具。
           </p>
+          <div class="hero-actions">
+            <v-btn
+              variant="flat"
+              color="primary"
+              size="large"
+              rounded="pill"
+              href="https://github.com/MKStoler1024/ExamSchedule"
+              target="_blank"
+            >
+              <v-icon :icon="mdiGithub" start />
+              GitHub 仓库
+            </v-btn>
+          </div>
         </section>
 
         <!-- 功能 -->
@@ -49,6 +62,15 @@
           </v-card-text>
         </v-card>
 
+        <!-- 参与 -->
+        <h2 class="group-title">参与</h2>
+        <p class="hint">
+          欢迎在 GitHub 上提交
+          <a href="https://github.com/MKStoler1024/ExamSchedule/issues" target="_blank">Issue</a>
+          或
+          <a href="https://github.com/MKStoler1024/ExamSchedule/pulls" target="_blank">Pull Request</a>。
+        </p>
+
         <!-- 许可证 -->
         <h2 class="group-title">许可证</h2>
         <v-expansion-panels variant="accordion" flat>
@@ -72,7 +94,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import {
-  mdiArrowLeft, mdiViewDashboardOutline, mdiBullhornOutline,
+  mdiArrowLeft, mdiGithub, mdiViewDashboardOutline, mdiBullhornOutline,
   mdiPencilOutline, mdiCellphoneLink, mdiScaleBalance
 } from '../lib/icons.js'
 
@@ -221,6 +243,9 @@ html, body, #app { margin: 0; }
   font-weight: 500;
 }
 
+.hint a {
+  color: rgb(var(--v-theme-primary));
+}
 .hint {
   font-size: 13px;
   line-height: 1.7;

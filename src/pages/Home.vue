@@ -22,6 +22,15 @@
         <v-icon :icon="mdiInformationOutline" start />
         <template v-if="!smAndDown">关于</template>
       </v-btn>
+      <v-btn
+        icon
+        variant="text"
+        href="https://github.com/MKStoler1024/ExamSchedule"
+        target="_blank"
+        aria-label="GitHub 仓库"
+      >
+        <v-icon :icon="mdiGithub" />
+      </v-btn>
     </v-app-bar>
 
     <v-main class="home-main">
@@ -67,7 +76,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useDisplay } from 'vuetify'
-import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiCogOutline, mdiInformationOutline } from '../lib/icons.js'
+import { mdiClockOutline, mdiViewDashboardOutline, mdiPencilOutline, mdiCogOutline, mdiInformationOutline, mdiGithub } from '../lib/icons.js'
 
 const { smAndDown } = useDisplay()
 
